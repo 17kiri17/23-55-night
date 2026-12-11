@@ -70,14 +70,66 @@ public final class Thirst {
         if (stack.is(ModItems.VEGETABLE_SOUP.get()) || stack.is(ModItems.MEAT_STEW.get())
                 || stack.is(ModItems.FISH_SOUP.get()) || stack.is(ModItems.PORRIDGE.get())) return 4.0F;
         if (stack.is(Items.MELON_SLICE)) return 2.0F;
+        if (stack.is(Items.POTION) || stack.is(Items.OMINOUS_BOTTLE)) return 3.0F;
+        if (stack.is(Items.CARROT) || stack.is(Items.BEETROOT) || stack.is(Items.CHORUS_FRUIT)) return 0.5F;
+        if (stack.is(ModItems.BERRY_JAM.get())) return 1.0F;
+        // солёное и сухое — пить хочется сильнее
+        if (stack.is(ModItems.JERKY.get()) || stack.is(Items.DRIED_KELP) || stack.is(Items.ROTTEN_FLESH)) return -1.0F;
         if (stack.is(Items.SWEET_BERRIES) || stack.is(Items.GLOW_BERRIES) || stack.is(Items.APPLE)) return 1.0F;
         return 0.0F;
+    }
+
+    private static final java.util.Map<java.util.UUID, Long> LAST_SIP = new java.util.HashMap<>();
+
+    /**
+     * Попить прямо из воды (река, озеро, лужа) или из котла с водой — ПКМ пустой рукой.
+     * Сырая вода: +3, шанс расстройства 25 %. Котёл (дождевая вода): +4, шанс 10 %.
+     * @return true, если попил.
+     */
+    public static boolean drinkFromWorld(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        Long last = LAST_SIP.get(p.getUUID());
+        if (last != null && now - last < 8) return false;
+        if (get(p) >= MAX - 0.01F) return false;
+        net.minecraft.world.phys.HitResult hit = p.pick(p.blockInteractionRange(), 0.0F, true);
+        if (!(hit instanceof net.minecraft.world.phys.BlockHitResult bh)) return false;
+        net.minecraft.core.BlockPos pos = bh.getBlockPos();
+        net.minecraft.world.level.block.state.BlockState s = p.level().getBlockState(pos);
+        float gain;
+        float sickChance;
+        if (s.is(net.minecraft.world.level.block.Blocks.WATER_CAULDRON)) {
+            gain = 4.0F;
+            sickChance = 0.1F;
+            net.minecraft.world.level.block.LayeredCauldronBlock.lowerFillLevel(s, p.level(), pos);
+        } else if (p.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) {
+            gain = 3.0F;
+            sickChance = 0.25F;
+        } else {
+            return false;
+        }
+        LAST_SIP.put(p.getUUID(), now);
+        add(p, gain);
+        p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.GENERIC_DRINK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.0F);
+        if (p.getRandom().nextFloat() < sickChance) {
+            p.addEffect(new MobEffectInstance(ModEffects.DYSENTERY, 20 * 60, 0));
+            p.displayClientMessage(Component.translatable("message.harshwinter.dirty_water").withStyle(ChatFormatting.DARK_GREEN), true);
+        } else {
+            showLevel(p);
+        }
+        return true;
+    }
+
+    private static void showLevel(ServerPlayer p) {
+        p.displayClientMessage(Component.translatable("message.harshwinter.drank", Math.round(get(p)), Math.round(MAX))
+                .withStyle(ChatFormatting.AQUA), true);
     }
 
     /** Вызвать после того, как игрок что-то съел или выпил. */
     public static void onConsumed(ServerPlayer p, ItemStack stack) {
         float w = waterValue(stack);
-        if (w > 0) add(p, w);
+        if (w != 0) add(p, w);
+        if (w > 0) showLevel(p);
         // Сырая вода: шанс расстройства
         if (stack.is(Items.POTION)
                 && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)

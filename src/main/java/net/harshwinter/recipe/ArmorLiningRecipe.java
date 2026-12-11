@@ -36,7 +36,7 @@ public class ArmorLiningRecipe extends CustomRecipe {
             if (s.getItem() instanceof ArmorItem a && a.getType() != ArmorItem.Type.BODY) {
                 if (!armor.isEmpty()) return null;
                 armor = s;
-            } else if (s.is(ModItems.FUR.get())) {
+            } else if (s.is(net.harshwinter.item.Pelts.FURS)) {
                 fur++;
             } else if (s.is(ItemTags.WOOL)) {
                 wool++;

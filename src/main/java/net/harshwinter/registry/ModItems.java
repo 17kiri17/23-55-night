@@ -153,6 +153,46 @@ public final class ModItems {
             ITEMS.register("bear_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(
                     ModEntities.BEAR, 0x5A3A22, 0x2A1A10, new Item.Properties()));
 
+    // ---- Шкуры разных зверей ----
+    public static final DeferredItem<Item> RAW_WOLF_PELT = ITEMS.registerSimpleItem("raw_wolf_pelt");
+    public static final DeferredItem<Item> RAW_FOX_PELT = ITEMS.registerSimpleItem("raw_fox_pelt");
+    public static final DeferredItem<Item> RAW_BEAR_PELT = ITEMS.registerSimpleItem("raw_bear_pelt");
+    public static final DeferredItem<Item> RAW_POLAR_PELT = ITEMS.registerSimpleItem("raw_polar_pelt");
+    public static final DeferredItem<Item> WOLF_FUR = ITEMS.registerSimpleItem("wolf_fur");
+    public static final DeferredItem<Item> FOX_FUR = ITEMS.registerSimpleItem("fox_fur");
+    public static final DeferredItem<Item> BEAR_FUR = ITEMS.registerSimpleItem("bear_fur");
+    public static final DeferredItem<Item> POLAR_FUR = ITEMS.registerSimpleItem("polar_fur");
+
+    // ---- Одежда под бронёй ----
+    public static final DeferredItem<ClothingItem> FUR_HAT = clothing("fur_hat", net.harshwinter.survival.Clothing.Slot.HAT);
+    public static final DeferredItem<ClothingItem> FUR_SCARF = clothing("fur_scarf", net.harshwinter.survival.Clothing.Slot.SCARF);
+    public static final DeferredItem<ClothingItem> FUR_JACKET = clothing("fur_jacket", net.harshwinter.survival.Clothing.Slot.JACKET);
+    public static final DeferredItem<ClothingItem> FUR_TROUSERS = clothing("fur_trousers", net.harshwinter.survival.Clothing.Slot.PANTS);
+    public static final DeferredItem<ClothingItem> FELT_BOOTS = clothing("felt_boots", net.harshwinter.survival.Clothing.Slot.BOOTS);
+
+    private static DeferredItem<ClothingItem> clothing(String name, net.harshwinter.survival.Clothing.Slot slot) {
+        return ITEMS.register(name, () -> new ClothingItem(slot, new Item.Properties().stacksTo(1)));
+    }
+
+    // ---- Оружие ----
+    public static final DeferredItem<net.harshwinter.weapon.SpearItem> WOODEN_SPEAR = ITEMS.register("wooden_spear",
+            () -> new net.harshwinter.weapon.SpearItem(4.0F, -2.8F, 5.0F, 2.0F, 1.0F, new Item.Properties().durability(60)));
+    public static final DeferredItem<net.harshwinter.weapon.SpearItem> FLINT_SPEAR = ITEMS.register("flint_spear",
+            () -> new net.harshwinter.weapon.SpearItem(5.0F, -2.8F, 7.0F, 2.2F, 1.0F, new Item.Properties().durability(130)));
+    public static final DeferredItem<net.harshwinter.weapon.SpearItem> IRON_SPEAR = ITEMS.register("iron_spear",
+            () -> new net.harshwinter.weapon.SpearItem(6.0F, -2.8F, 9.0F, 2.5F, 1.0F, new Item.Properties().durability(260)));
+    /** Рогатина: тяжёлое охотничье копьё только для ближнего боя, бьёт далеко, +50% урона по крупному зверю. */
+    public static final DeferredItem<net.harshwinter.weapon.SpearItem> BOAR_SPEAR = ITEMS.register("boar_spear",
+            () -> new net.harshwinter.weapon.SpearItem(8.0F, -3.0F, 0.0F, 0.0F, 1.5F, 0.5F, new Item.Properties().durability(300)));
+    /** Дубина: медленная, но сильно отбрасывает. */
+    public static final DeferredItem<net.harshwinter.weapon.SpearItem> CLUB = ITEMS.register("club",
+            () -> new net.harshwinter.weapon.SpearItem(6.0F, -3.3F, 0.0F, 0.0F, 0.0F, 1.2F, new Item.Properties().durability(120)));
+    public static final DeferredItem<net.harshwinter.weapon.SlingshotItem> SLINGSHOT = ITEMS.register("slingshot",
+            () -> new net.harshwinter.weapon.SlingshotItem(new Item.Properties().durability(200)));
+    public static final DeferredItem<Item> PEBBLE = ITEMS.registerSimpleItem("pebble");
+    public static final DeferredItem<net.harshwinter.weapon.BolaItem> BOLA = ITEMS.register("bola",
+            () -> new net.harshwinter.weapon.BolaItem(new Item.Properties().stacksTo(16)));
+
     // ---- Блоки ----
     public static final DeferredItem<BlockItem> HEATER = ITEMS.registerSimpleBlockItem("heater", ModBlocks.HEATER);
     public static final DeferredItem<BlockItem> GREAT_STOVE = ITEMS.registerSimpleBlockItem("great_stove", ModBlocks.GREAT_STOVE);

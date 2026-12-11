@@ -136,7 +136,7 @@ public class DryingRackBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         Content c = stack.is(ModItems.RAW_HIDE.get()) ? Content.RAW_HIDE
-                : stack.is(ModItems.RAW_PELT.get()) ? Content.RAW_PELT
+                : stack.is(net.harshwinter.item.Pelts.RAW_PELTS) ? Content.RAW_PELT
                 : stack.is(JERKY_MEAT) ? Content.RAW_MEAT : null;
         if (c == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide) {
@@ -158,8 +158,7 @@ public class DryingRackBlock extends BaseEntityBlock {
                 player.displayClientMessage(be.progressMessage(), true);
                 return InteractionResult.SUCCESS;
             }
-            ItemStack out = c.stack();
-            if (c == Content.RAW_MEAT && level.getBlockEntity(pos) instanceof DryingRackBlockEntity be) out = be.held();
+            ItemStack out = level.getBlockEntity(pos) instanceof DryingRackBlockEntity be ? be.output(c) : c.stack();
             if (!player.getInventory().add(out)) player.drop(out, false);
             level.setBlock(pos, state.setValue(CONTENT, Content.EMPTY), Block.UPDATE_ALL);
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 1.0F);
@@ -172,8 +171,7 @@ public class DryingRackBlock extends BaseEntityBlock {
         if (!state.is(newState.getBlock())) {
             Content c = state.getValue(CONTENT);
             if (c != Content.EMPTY && !level.isClientSide) {
-                ItemStack drop = c == Content.RAW_MEAT && level.getBlockEntity(pos) instanceof DryingRackBlockEntity be
-                        ? be.held() : c.stack();
+                ItemStack drop = level.getBlockEntity(pos) instanceof DryingRackBlockEntity be ? be.output(c) : c.stack();
                 Block.popResource(level, pos, drop);
             }
         }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harshwinter:item/raw_bear_pelt"
+  }
+}

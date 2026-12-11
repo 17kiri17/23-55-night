@@ -222,6 +222,8 @@ public class Sled extends Boat {
         Player rider = getControllingPassenger() instanceof Player p ? p : null;
 
         if (!level().isClientSide) {
+            // Своих волков в упряжи, которые рядом, сани запрягают сами, когда ты садишься
+            if (rider != null && tickCount % 20 == 0) hitchNearby(rider);
             List<Wolf> team = team();
             if (tickCount % 10 == 0) entityData.set(DOGS, Math.min(MAX_DOGS, team.size()));
             placeTeam(team);
@@ -238,6 +240,27 @@ public class Sled extends Boat {
             if (h > max) v = new Vec3(v.x / h * max, v.y, v.z / h * max);
             setDeltaMovement(v);
         }
+    }
+
+    /** Запрячь всех своих волков в упряжи поблизости (до 6). @return сколько запряжено сейчас. */
+    public int hitchNearby(Player owner) {
+        int now = team().size();
+        int added = 0;
+        for (Wolf w : level().getEntitiesOfClass(Wolf.class, getBoundingBox().inflate(16.0),
+                w -> w.isTame() && w.isOwnedBy(owner) && DogHarness.isHarnessed(w) && !w.isBaby()
+                        && w.getLeashHolder() != this)) {
+            if (now + added >= MAX_DOGS) break;
+            if (w.getLeashHolder() != null && w.getLeashHolder() != owner) continue; // привязан к забору и т.п.
+            w.setOrderedToSit(false);
+            w.setLeashedTo(this, true);
+            added++;
+        }
+        if (added > 0 && !level().isClientSide) {
+            level().playSound(null, blockPosition(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            owner.displayClientMessage(Component.translatable("message.harshwinter.team_attached", now + added)
+                    .withStyle(ChatFormatting.GOLD), true);
+        }
+        return now + added;
     }
 
     /** Волки, привязанные поводком к этим саням. */

@@ -56,10 +56,22 @@ public final class ModCreativeTabs {
                                 ModItems.SLED.get(), ModItems.DEER_SPAWN_EGG.get(), ModItems.BOAR_SPAWN_EGG.get(),
                                 ModItems.BEAR_SPAWN_EGG.get(), ModItems.COOLER.get(), ModItems.COOKING_POT.get(),
                                 ModItems.VEGETABLE_SOUP.get(), ModItems.MEAT_STEW.get(), ModItems.FISH_SOUP.get(),
-                                ModItems.PORRIDGE.get(), ModItems.ICE_PICK.get()}) {
+                                ModItems.PORRIDGE.get(), ModItems.ICE_PICK.get(),
+                                ModItems.RAW_WOLF_PELT.get(), ModItems.WOLF_FUR.get(), ModItems.RAW_FOX_PELT.get(), ModItems.FOX_FUR.get(),
+                                ModItems.RAW_BEAR_PELT.get(), ModItems.BEAR_FUR.get(), ModItems.RAW_POLAR_PELT.get(), ModItems.POLAR_FUR.get(),
+                                ModItems.WOODEN_SPEAR.get(), ModItems.FLINT_SPEAR.get(), ModItems.IRON_SPEAR.get(), ModItems.BOAR_SPEAR.get(),
+                                ModItems.CLUB.get(), ModItems.SLINGSHOT.get(), ModItems.PEBBLE.get(), ModItems.BOLA.get()}) {
                             out.accept(it);
                         }
                         out.accept(net.harshwinter.survival.Journal.create());
+                        // одежда под бронёй из всех материалов
+                        for (net.harshwinter.survival.Clothing.Material m : net.harshwinter.survival.Clothing.Material.values()) {
+                            for (net.harshwinter.survival.Clothing.Slot sl : net.harshwinter.survival.Clothing.Slot.values()) {
+                                ItemStack c = new ItemStack(net.harshwinter.recipe.ClothingRecipe.itemFor(sl));
+                                c.set(ModDataComponents.CLOTH_MATERIAL.get(), m.key);
+                                out.accept(c);
+                            }
+                        }
                     })
                     .build());
 

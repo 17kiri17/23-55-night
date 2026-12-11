@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "harshwinter:fur",
+    "harshwinter:wolf_fur",
+    "harshwinter:fox_fur",
+    "harshwinter:bear_fur",
+    "harshwinter:polar_fur"
+  ]
+}

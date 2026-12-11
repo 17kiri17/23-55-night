@@ -25,6 +25,7 @@ public class HarshWinter {
         ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
+        ModMenus.MENUS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
 
         modBus.addListener(ModNetwork::register);

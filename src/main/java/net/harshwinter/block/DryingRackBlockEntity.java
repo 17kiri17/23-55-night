@@ -43,6 +43,16 @@ public class DryingRackBlockEntity extends BlockEntity {
         return h;
     }
 
+    /** Что снять с сушилки: сырое — как повесили, высохшее — результат по исходной шкуре. */
+    public net.minecraft.world.item.ItemStack output(DryingRackBlock.Content c) {
+        net.minecraft.world.item.ItemStack h = held.copy();
+        held = net.minecraft.world.item.ItemStack.EMPTY;
+        setChanged();
+        if (c.isRaw()) return h.isEmpty() ? c.stack() : h;
+        net.minecraft.world.item.ItemStack d = net.harshwinter.item.Pelts.dried(h);
+        return d.isEmpty() ? c.stack() : d;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, DryingRackBlockEntity be) {
         DryingRackBlock.Content c = state.getValue(DryingRackBlock.CONTENT);
         if (!c.isRaw()) return;

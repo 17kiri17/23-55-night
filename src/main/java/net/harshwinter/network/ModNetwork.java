@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("3");
+        PayloadRegistrar registrar = event.registrar("4");
 
         registrar.playToClient(TemperaturePayload.TYPE, TemperaturePayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientTemperature.update(payload)));
@@ -19,6 +19,28 @@ public final class ModNetwork {
                     ClientTemperature.thirst = payload.thirst();
                     ClientTemperature.frostbite = payload.frostbite();
                     ClientTemperature.roomIssue = payload.roomIssue();
+                }));
+
+        registrar.playToServer(OpenClothingPayload.TYPE, OpenClothingPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer p) {
+                        p.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                                (id, inv, pl) -> net.harshwinter.survival.ClothingMenu.server(id, inv),
+                                net.minecraft.network.chat.Component.translatable("container.harshwinter.clothing")));
+                    }
+                }));
+
+        registrar.playToServer(DrinkPayload.TYPE, DrinkPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer p) {
+                        net.harshwinter.survival.Thirst.drinkFromWorld(p);
+                    }
+                }));
+
+        registrar.playToClient(DisasterPayload.TYPE, DisasterPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    net.harshwinter.disaster.Disasters.clientType = net.harshwinter.disaster.Disasters.Type.byId(payload.type());
+                    net.harshwinter.disaster.Disasters.clientIntensity = payload.intensity();
                 }));
 
         registrar.playToClient(BlizzardPayload.TYPE, BlizzardPayload.STREAM_CODEC,

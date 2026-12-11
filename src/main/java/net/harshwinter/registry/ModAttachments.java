@@ -32,5 +32,12 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("frostbite",
                     () -> AttachmentType.builder(() -> 0.0F).serialize(Codec.FLOAT).build());
 
+    /** Одежда под бронёй: 5 слотов. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<net.minecraft.world.item.ItemStack>>> CLOTHING =
+            ATTACHMENT_TYPES.register("clothing",
+                    () -> AttachmentType.<java.util.List<net.minecraft.world.item.ItemStack>>builder(() -> new java.util.ArrayList<>())
+                            .serialize(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf())
+                            .build());
+
     private ModAttachments() {}
 }

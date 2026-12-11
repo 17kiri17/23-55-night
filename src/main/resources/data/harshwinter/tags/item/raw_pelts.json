@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "harshwinter:raw_pelt",
+    "harshwinter:raw_wolf_pelt",
+    "harshwinter:raw_fox_pelt",
+    "harshwinter:raw_bear_pelt",
+    "harshwinter:raw_polar_pelt"
+  ]
+}

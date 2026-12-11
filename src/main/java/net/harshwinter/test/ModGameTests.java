@@ -273,5 +273,173 @@ public final class ModGameTests {
         h.succeed();
     }
 
+    // ================================================================ обновление 5
+
+    @GameTest(template = T)
+    public static void sledHitchesHarnessedWolves(GameTestHelper h) {
+        Sled sled = h.spawn(ModEntities.SLED.get(), new BlockPos(5, 1, 5));
+        net.minecraft.server.level.ServerPlayer player = h.makeMockServerPlayerInLevel();
+        player.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(5.5, 1, 7.5)));
+        Wolf a = h.spawn(EntityType.WOLF, new BlockPos(8, 1, 8));
+        a.tame(player);
+        DogHarness.setHarnessed(a, true);
+        Wolf b = h.spawn(EntityType.WOLF, new BlockPos(2, 1, 8));
+        b.tame(player);
+        DogHarness.setHarnessed(b, true);
+        b.setLeashedTo(player, true);
+        Wolf noHarness = h.spawn(EntityType.WOLF, new BlockPos(3, 1, 3));
+        noHarness.tame(player);
+        // путь 1: волк на поводке у игрока + ПКМ по саням
+        sled.interact(player, InteractionHand.MAIN_HAND);
+        h.assertTrue(b.getLeashHolder() == sled, "Волк с поводка должен перейти на сани");
+        // путь 2: сани сами запрягают своих волков в упряжи
+        int team = sled.hitchNearby(player);
+        h.assertTrue(team == 2, "В упряжке должно быть 2 волка, а не " + team);
+        h.assertTrue(noHarness.getLeashHolder() != sled, "Волк без упряжи не запрягается");
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(a.distanceTo(sled) < 4.0F && b.distanceTo(sled) < 4.0F, "Собаки должны стоять перед санями");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = T)
+    public static void drinkingRestoresThirst(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setData(ModAttachments.THIRST, 5.0F);
+        ItemStack water = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION,
+                net.minecraft.world.item.alchemy.Potions.WATER);
+        net.neoforged.neoforge.event.EventHooks.onItemUseFinish(p, water.copy(), 0, new ItemStack(Items.GLASS_BOTTLE));
+        h.assertTrue(p.getData(ModAttachments.THIRST) >= 9.9F, "Бутылка воды должна дать +5, жажда: " + p.getData(ModAttachments.THIRST));
+        net.neoforged.neoforge.event.EventHooks.onItemUseFinish(p, new ItemStack(ModItems.BOILED_WATER.get()), 0, ItemStack.EMPTY);
+        h.assertTrue(p.getData(ModAttachments.THIRST) >= 17.9F, "Кипячёная вода должна дать +8");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void drinkFromPuddle(GameTestHelper h) {
+        BlockPos w = new BlockPos(3, 1, 3);
+        h.setBlock(w.below(), Blocks.STONE);
+        h.setBlock(w, Blocks.WATER);
+        net.minecraft.server.level.ServerPlayer p = h.makeMockServerPlayerInLevel();
+        net.minecraft.world.phys.Vec3 at = h.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 2.0, 3.5));
+        p.moveTo(at.x, at.y, at.z, 0.0F, 90.0F);
+        p.setData(ModAttachments.THIRST, 4.0F);
+        h.assertTrue(net.harshwinter.survival.Thirst.drinkFromWorld(p), "Должен попить из лужи");
+        h.assertTrue(p.getData(ModAttachments.THIRST) >= 6.9F, "Лужа должна дать +3");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void clothingWarmthByAnimal(GameTestHelper h) {
+        List<ItemStack> grid = new ArrayList<>();
+        ItemStack wolf = new ItemStack(ModItems.WOLF_FUR.get());
+        ItemStack s = new ItemStack(Items.STRING);
+        // тулуп: F.F / FSF / FFF
+        grid.add(wolf.copy()); grid.add(ItemStack.EMPTY); grid.add(wolf.copy());
+        grid.add(wolf.copy()); grid.add(s.copy()); grid.add(wolf.copy());
+        grid.add(wolf.copy()); grid.add(wolf.copy()); grid.add(wolf.copy());
+        CraftingInput in = CraftingInput.of(3, 3, grid);
+        var r = h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, h.getLevel());
+        h.assertTrue(r.isPresent(), "Рецепт тулупа должен находиться");
+        ItemStack jacket = r.get().value().assemble(in, h.getLevel().registryAccess());
+        h.assertTrue(jacket.is(ModItems.FUR_JACKET.get()), "Должен получиться тулуп, а не " + jacket);
+        h.assertTrue("wolf".equals(jacket.get(ModDataComponents.CLOTH_MATERIAL.get())), "Тулуп должен быть волчьим");
+
+        ItemStack rabbit = new ItemStack(ModItems.FUR_JACKET.get());
+        rabbit.set(ModDataComponents.CLOTH_MATERIAL.get(), "rabbit");
+        ItemStack polar = new ItemStack(ModItems.FUR_JACKET.get());
+        polar.set(ModDataComponents.CLOTH_MATERIAL.get(), "polar");
+        float wr = net.harshwinter.survival.Clothing.warmth(rabbit), ww = net.harshwinter.survival.Clothing.warmth(jacket),
+                wp = net.harshwinter.survival.Clothing.warmth(polar);
+        h.assertTrue(wr < ww && ww < wp, "Тепло должно расти: кролик " + wr + " < волк " + ww + " < белый медведь " + wp);
+
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        float before = net.harshwinter.temperature.ArmorWarmth.total(p);
+        net.harshwinter.survival.Clothing.equip(p, polar);
+        float after = net.harshwinter.temperature.ArmorWarmth.total(p);
+        h.assertTrue(after - before >= wp - 0.01F, "Одежда под бронёй должна добавлять тепло вместе с бронёй");
+        h.succeed();
+    }
+
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void thrownSpearHits(GameTestHelper h) {
+        var pig = h.spawn(EntityType.PIG, new BlockPos(7, 1, 4));
+        pig.setNoAi(true);
+        Player owner = h.makeMockPlayer(GameType.SURVIVAL);
+        net.harshwinter.weapon.ThrownSpear spear = new net.harshwinter.weapon.ThrownSpear(h.getLevel(), owner,
+                new ItemStack(ModItems.FLINT_SPEAR.get()), 7.0F);
+        net.minecraft.world.phys.Vec3 from = h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.6, 4.5));
+        spear.setPos(from.x, from.y, from.z);
+        spear.shoot(1.0, 0.0, 0.0, 2.0F, 0.0F);
+        h.getLevel().addFreshEntity(spear);
+        h.succeedWhen(() -> h.assertTrue(pig.getHealth() < pig.getMaxHealth(), "Копьё должно ранить свинью"));
+    }
+
+    @GameTest(template = T)
+    public static void unsupportedBuildingsCollapse(GameTestHelper h) {
+        var level = h.getLevel();
+        for (int x = 1; x <= 12; x++) for (int z = 1; z <= 6; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        // земляной столб с козырьком: земля держится только столбом
+        BlockPos[] dirt = {new BlockPos(3, 2, 3), new BlockPos(3, 3, 3), new BlockPos(4, 3, 3)};
+        for (BlockPos p : dirt) {
+            h.setBlock(p, Blocks.DIRT);
+            net.harshwinter.disaster.Structure.track(level, h.absolutePos(p));
+        }
+        int fell = net.harshwinter.disaster.Structure.check(level, h.absolutePos(new BlockPos(5, 3, 3)));
+        h.assertTrue(fell == 1, "Земляной козырёк без опоры должен упасть сразу, упало " + fell);
+        // деревянная балка на столбе держится (пролёт 6)
+        h.setBlock(new BlockPos(8, 2, 3), Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(8, 3, 3), Blocks.OAK_PLANKS);
+        net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(8, 2, 3)));
+        net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(8, 3, 3)));
+        for (int x = 9; x <= 12; x++) {
+            h.setBlock(new BlockPos(x, 3, 3), Blocks.OAK_PLANKS);
+            net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(x, 3, 3)));
+        }
+        h.assertTrue(net.harshwinter.disaster.Structure.check(level, h.absolutePos(new BlockPos(9, 4, 3))) == 0,
+                "Деревянная балка 4 блока на столбе должна держаться");
+        // сносим низ столба — всё падает
+        h.setBlock(new BlockPos(8, 2, 3), Blocks.AIR);
+        net.harshwinter.disaster.Structure.untrack(level, h.absolutePos(new BlockPos(8, 2, 3)));
+        int fell2 = net.harshwinter.disaster.Structure.check(level, h.absolutePos(new BlockPos(8, 2, 3)));
+        h.assertTrue(fell2 == 5, "Без столба балка должна рухнуть целиком (5 блоков), упало " + fell2);
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void disastersBreakWeakBlocksOnly(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos dirt = new BlockPos(2, 2, 2), stone = new BlockPos(5, 2, 2), planks = new BlockPos(8, 2, 2);
+        h.setBlock(dirt, Blocks.DIRT);
+        h.setBlock(stone, Blocks.STONE_BRICKS);
+        h.setBlock(planks, Blocks.OAK_PLANKS);
+        float hurricane = net.harshwinter.disaster.Disasters.hurricaneThreshold(2);
+        net.harshwinter.disaster.Disasters.windDamage(level, h.absolutePos(dirt), hurricane, net.minecraft.world.phys.Vec3.ZERO);
+        net.harshwinter.disaster.Disasters.windDamage(level, h.absolutePos(stone), hurricane, net.minecraft.world.phys.Vec3.ZERO);
+        net.harshwinter.disaster.Disasters.windDamage(level, h.absolutePos(planks), hurricane, net.minecraft.world.phys.Vec3.ZERO);
+        h.assertTrue(h.getBlockState(dirt).isAir(), "Ураган должен сорвать земляной блок");
+        h.assertTrue(h.getBlockState(stone).is(Blocks.STONE_BRICKS), "Каменный кирпич должен выстоять");
+        h.assertTrue(h.getBlockState(planks).is(Blocks.OAK_PLANKS), "Доски должны выстоять в ураган силы 2");
+        float quake3 = net.harshwinter.disaster.Disasters.quakeThreshold(3);
+        net.harshwinter.disaster.Disasters.damageBlock(level, h.absolutePos(planks), quake3, null);
+        h.assertTrue(h.getBlockState(planks).isAir(), "Сильное землетрясение должно разрушить доски");
+        net.harshwinter.disaster.Disasters.damageBlock(level, h.absolutePos(stone), quake3, null);
+        h.assertTrue(h.getBlockState(stone).is(Blocks.STONE_BRICKS), "Каменный кирпич выдерживает даже сильное землетрясение");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void rackDriesBearPelt(GameTestHelper h) {
+        BlockPos p = new BlockPos(2, 1, 2);
+        h.setBlock(p, ModBlocks.DRYING_RACK.get().defaultBlockState()
+                .setValue(DryingRackBlock.CONTENT, DryingRackBlock.Content.FUR));
+        DryingRackBlockEntity be = h.getBlockEntity(p);
+        be.reset(new ItemStack(ModItems.RAW_BEAR_PELT.get()));
+        ItemStack out = be.output(DryingRackBlock.Content.FUR);
+        h.assertTrue(out.is(ModItems.BEAR_FUR.get()), "Из медвежьей шкуры должен получиться медвежий мех, а не " + out);
+        h.succeed();
+    }
+
     private ModGameTests() {}
 }

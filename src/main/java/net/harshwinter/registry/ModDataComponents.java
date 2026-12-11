@@ -32,5 +32,10 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("snowshoes",
                     builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Материал одежды (кролик, шерсть, мех, волк, лиса, медведь, белый медведь...). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CLOTH_MATERIAL =
+            COMPONENTS.registerComponentType("cloth_material",
+                    builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     private ModDataComponents() {}
 }

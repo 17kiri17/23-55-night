@@ -18,5 +18,8 @@ public final class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<net.harshwinter.recipe.SnowshoesRecipe>> SNOWSHOES =
             SERIALIZERS.register("snowshoes", () -> new SimpleCraftingRecipeSerializer<>(net.harshwinter.recipe.SnowshoesRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<net.harshwinter.recipe.ClothingRecipe>> CLOTHING =
+            SERIALIZERS.register("clothing", () -> new SimpleCraftingRecipeSerializer<>(net.harshwinter.recipe.ClothingRecipe::new));
+
     private ModRecipes() {}
 }

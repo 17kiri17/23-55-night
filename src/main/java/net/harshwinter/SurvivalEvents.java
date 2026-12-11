@@ -211,7 +211,7 @@ public final class SurvivalEvents {
         else if (t == EntityType.COW || t == EntityType.SHEEP) fat = r.nextInt(2);
         if (hides > 0) drop(event, e, new ItemStack(ModItems.RAW_HIDE.get(), hides));
         if (pelts > 0) {
-            drop(event, e, new ItemStack(ModItems.RAW_PELT.get(), pelts));
+            drop(event, e, new ItemStack(ModItems.RAW_BEAR_PELT.get(), pelts));
             knife.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         if (fat > 0) drop(event, e, new ItemStack(ModItems.ANIMAL_FAT.get(), fat));

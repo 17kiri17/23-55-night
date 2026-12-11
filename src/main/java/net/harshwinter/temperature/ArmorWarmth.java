@@ -99,7 +99,7 @@ public final class ArmorWarmth {
                 EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             sum += of(player.getItemBySlot(slot));
         }
-        return sum;
+        return sum + net.harshwinter.survival.Clothing.totalWarmth(player);
     }
 
     private static float round(float v) {

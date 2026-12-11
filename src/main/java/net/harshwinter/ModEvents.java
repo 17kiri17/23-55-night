@@ -147,7 +147,13 @@ public final class ModEvents {
         if (!(knife.getItem() instanceof KnifeItem)) return;
 
         if (hides > 0) drop(event, e, new ItemStack(ModItems.RAW_HIDE.get(), hides));
-        if (pelts > 0) drop(event, e, new ItemStack(ModItems.RAW_PELT.get(), pelts));
+        if (pelts > 0) {
+            var peltItem = type == EntityType.WOLF ? ModItems.RAW_WOLF_PELT.get()
+                    : type == EntityType.FOX ? ModItems.RAW_FOX_PELT.get()
+                    : type == EntityType.POLAR_BEAR ? ModItems.RAW_POLAR_PELT.get()
+                    : ModItems.RAW_PELT.get();
+            drop(event, e, new ItemStack(peltItem, pelts));
+        }
         if (hides + pelts > 0) knife.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
     }
 

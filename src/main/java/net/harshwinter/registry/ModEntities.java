@@ -30,5 +30,17 @@ public final class ModEntities {
             () -> EntityType.Builder.<Sled>of(Sled::new, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10)
                     .build("sled"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<net.harshwinter.weapon.ThrownSpear>> SPEAR = ENTITIES.register("spear",
+            () -> EntityType.Builder.<net.harshwinter.weapon.ThrownSpear>of(net.harshwinter.weapon.ThrownSpear::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20).build("spear"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<net.harshwinter.weapon.Projectiles.Pebble>> PEBBLE = ENTITIES.register("pebble",
+            () -> EntityType.Builder.<net.harshwinter.weapon.Projectiles.Pebble>of(net.harshwinter.weapon.Projectiles.Pebble::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("pebble"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<net.harshwinter.weapon.Projectiles.Bola>> BOLA = ENTITIES.register("bola",
+            () -> EntityType.Builder.<net.harshwinter.weapon.Projectiles.Bola>of(net.harshwinter.weapon.Projectiles.Bola::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(10).build("bola"));
+
     private ModEntities() {}
 }
