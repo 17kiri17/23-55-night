@@ -140,9 +140,16 @@ public final class Shelter {
     }
 
     public static boolean isWall(Level level, BlockPos pos, BlockState state) {
+        // Открытая дверь, люк или калитка — это дыра, через которую уходит тепло
+        if (isOpenDoor(state)) return false;
         if (state.is(PASSABLE_WALLS)) return true;
         if (state.is(BlockTags.LEAVES)) return true;
         return state.isCollisionShapeFullBlock(level, pos);
+    }
+
+    public static boolean isOpenDoor(BlockState state) {
+        return state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN)
+                && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN);
     }
 
     private Shelter() {}

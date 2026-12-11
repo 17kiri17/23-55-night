@@ -1,0 +1,10 @@
+{
+  "values": {
+    "harshwinter:firewood": {
+      "burn_time": 600
+    },
+    "harshwinter:animal_fat": {
+      "burn_time": 400
+    }
+  }
+}

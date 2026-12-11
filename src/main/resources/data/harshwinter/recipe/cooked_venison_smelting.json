@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "harshwinter:raw_venison"
+  },
+  "result": {
+    "id": "harshwinter:cooked_venison"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

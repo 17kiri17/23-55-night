@@ -44,6 +44,18 @@ public final class ModCreativeTabs {
                         out.accept(ModItems.THERMOMETER.get());
                         out.accept(ModItems.CALENDAR.get());
                         out.accept(ModItems.BAROMETER.get());
+                        for (var it : new net.minecraft.world.level.ItemLike[]{
+                                ModItems.RAW_VENISON.get(), ModItems.COOKED_VENISON.get(), ModItems.JERKY.get(),
+                                ModItems.BERRY_JAM.get(), ModItems.SPOILED_FOOD.get(), ModItems.ANIMAL_FAT.get(),
+                                ModItems.SNOW_BOTTLE.get(), ModItems.BOILED_WATER.get(),
+                                ModItems.HERBAL_BREW.get(), ModItems.HERBAL_TEA.get(), ModItems.FROSTBITE_SALVE.get(),
+                                ModItems.BANDAGE.get(), ModItems.CHARCOAL_PILLS.get(),
+                                ModItems.FIREWOOD.get(), ModItems.CHOPPING_BLOCK.get(), ModItems.WOODPILE.get(),
+                                ModItems.CHIMNEY.get(), ModItems.OIL_LAMP.get(), ModItems.FUR_BLANKET.get(),
+                                ModItems.SNOWSHOES.get(), ModItems.DOG_HARNESS.get(), ModItems.WOLF_COAT.get(),
+                                ModItems.SLED.get(), ModItems.DEER_SPAWN_EGG.get(), ModItems.BOAR_SPAWN_EGG.get()}) {
+                            out.accept(it);
+                        }
                     })
                     .build());
 

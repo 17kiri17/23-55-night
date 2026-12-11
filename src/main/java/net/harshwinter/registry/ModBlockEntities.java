@@ -22,5 +22,20 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("drying_rack", () -> BlockEntityType.Builder.of(DryingRackBlockEntity::new,
                     ModBlocks.DRYING_RACK.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<net.harshwinter.block.ChoppingBlockEntity>> CHOPPING_BLOCK =
+            BLOCK_ENTITIES.register("chopping_block", () -> BlockEntityType.Builder.of(net.harshwinter.block.ChoppingBlockEntity::new,
+                    ModBlocks.CHOPPING_BLOCK.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<net.harshwinter.block.WoodpileBlockEntity>> WOODPILE =
+            BLOCK_ENTITIES.register("woodpile", () -> BlockEntityType.Builder.of(net.harshwinter.block.WoodpileBlockEntity::new,
+                    ModBlocks.WOODPILE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<net.harshwinter.block.OilLampBlockEntity>> OIL_LAMP =
+            BLOCK_ENTITIES.register("oil_lamp", () -> BlockEntityType.Builder.of(net.harshwinter.block.OilLampBlockEntity::new,
+                    ModBlocks.OIL_LAMP.get()).build(null));
+
     private ModBlockEntities() {}
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "WWW"
+  ],
+  "key": {
+    "F": {
+      "item": "harshwinter:fur"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "harshwinter:fur_blanket",
+    "count": 1
+  }
+}

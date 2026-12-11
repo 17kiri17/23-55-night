@@ -14,6 +14,7 @@ public final class ClientModEvents {
     public static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerBelow(VanillaGuiLayers.HOTBAR, HarshWinter.id("frost"), ThermometerHud::renderFrost);
         event.registerAbove(VanillaGuiLayers.HOTBAR, HarshWinter.id("thermometer"), ThermometerHud::renderThermometer);
+        event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, HarshWinter.id("thirst"), ThermometerHud::renderThirst);
     }
 
     private ClientModEvents() {}

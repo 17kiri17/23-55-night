@@ -46,6 +46,24 @@
     },
     {
       "when": {
+        "facing": "north",
+        "content": "raw_meat"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_meat"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "content": "jerky"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_jerky"
+      }
+    },
+    {
+      "when": {
         "facing": "east"
       },
       "apply": {
@@ -90,6 +108,26 @@
       },
       "apply": {
         "model": "harshwinter:block/drying_rack_fur",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "content": "raw_meat"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_meat",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "content": "jerky"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_jerky",
         "y": 90
       }
     },
@@ -144,6 +182,26 @@
     },
     {
       "when": {
+        "facing": "south",
+        "content": "raw_meat"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_meat",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "content": "jerky"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_jerky",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "facing": "west"
       },
       "apply": {
@@ -188,6 +246,26 @@
       },
       "apply": {
         "model": "harshwinter:block/drying_rack_fur",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "content": "raw_meat"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_meat",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "content": "jerky"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_jerky",
         "y": 270
       }
     }

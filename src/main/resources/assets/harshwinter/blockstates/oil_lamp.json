@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=false,lit=false": {
+      "model": "harshwinter:block/oil_lamp"
+    },
+    "hanging=true,lit=false": {
+      "model": "harshwinter:block/oil_lamp_hanging"
+    },
+    "hanging=false,lit=true": {
+      "model": "harshwinter:block/oil_lamp_lit"
+    },
+    "hanging=true,lit=true": {
+      "model": "harshwinter:block/oil_lamp_hanging_lit"
+    }
+  }
+}

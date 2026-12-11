@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "harshwinter:snow_bottle"
+  },
+  "result": {
+    "id": "harshwinter:boiled_water"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

@@ -17,6 +17,7 @@
     {
       "id": "#c:foods/cooked_fish",
       "required": false
-    }
+    },
+    "harshwinter:cooked_venison"
   ]
 }

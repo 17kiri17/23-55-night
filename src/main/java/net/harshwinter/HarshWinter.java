@@ -22,6 +22,7 @@ public class HarshWinter {
         ModArmorMaterials.ARMOR_MATERIALS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

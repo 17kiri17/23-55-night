@@ -1,4 +1,5 @@
 {
+  "render_type": "minecraft:cutout",
   "textures": {
     "hide": "harshwinter:block/rack_raw_hide",
     "particle": "harshwinter:block/rack_raw_hide"

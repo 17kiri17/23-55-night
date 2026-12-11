@@ -1,0 +1,22 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:snowy_plains",
+    "minecraft:meadow",
+    "minecraft:grove",
+    "minecraft:flower_forest"
+  ],
+  "spawners": {
+    "type": "harshwinter:deer",
+    "weight": 10,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

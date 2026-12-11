@@ -6,6 +6,7 @@
     "minecraft:brick_slab",
     "minecraft:mud_bricks",
     "minecraft:nether_bricks",
-    "#minecraft:terracotta"
+    "#minecraft:terracotta",
+    "harshwinter:chimney"
   ]
 }

@@ -98,6 +98,7 @@ public final class FireManager {
             return !state.getValue(CampfireBlock.LIT) && !state.getValue(BlockStateProperties.WATERLOGGED);
         }
         if (state.getBlock() instanceof HeaterBlock) return !state.getValue(HeaterBlock.LIT);
+        if (state.getBlock() instanceof net.harshwinter.block.OilLampBlock) return !state.getValue(net.harshwinter.block.OilLampBlock.LIT);
         return state.is(ModBlocks.BURNT_TORCH.get()) || state.is(ModBlocks.BURNT_WALL_TORCH.get());
     }
 
@@ -123,6 +124,14 @@ public final class FireManager {
                     }
                     return false;
                 }
+            }
+        } else if (state.getBlock() instanceof net.harshwinter.block.OilLampBlock) {
+            if (!(level.getBlockEntity(pos) instanceof net.harshwinter.block.OilLampBlockEntity lamp) || !lamp.ignite()) {
+                if (player != null) {
+                    player.displayClientMessage(Component.translatable("message.harshwinter.lamp_no_fuel")
+                            .withStyle(ChatFormatting.YELLOW), true);
+                }
+                return false;
             }
         } else if (state.is(ModBlocks.BURNT_TORCH.get())) {
             level.setBlock(pos, Blocks.TORCH.defaultBlockState(), Block.UPDATE_ALL);

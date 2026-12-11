@@ -182,7 +182,12 @@ public class HeaterBlock extends BaseEntityBlock {
         double dy = random.nextDouble() * 6.0 / 16.0;
         level.addParticle(ParticleTypes.SMOKE, x + dx, y + dy, z + dz, 0, 0, 0);
         level.addParticle(ParticleTypes.FLAME, x + dx, y + dy, z + dz, 0, 0, 0);
-        if (random.nextInt(power >= GREAT_STOVE_POWER ? 2 : 4) == 0) {
+        if (!net.harshwinter.temperature.Chimney.isVented(level, pos, state)) {
+            // нет дымохода — дым валит в комнату
+            if (random.nextInt(3) == 0) {
+                level.addParticle(ParticleTypes.LARGE_SMOKE, x + dx * 1.2, y + 0.6, z + dz * 1.2, 0, 0.02, 0);
+            }
+        } else if (random.nextInt(power >= GREAT_STOVE_POWER ? 2 : 4) == 0) {
             level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + 1.1, z, 0, 0.05, 0);
         }
     }

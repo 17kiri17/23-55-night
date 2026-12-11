@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "harshwinter:herbal_brew"
+  },
+  "result": {
+    "id": "harshwinter:herbal_tea"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

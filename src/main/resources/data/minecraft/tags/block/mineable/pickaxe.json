@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "harshwinter:heater",
-    "harshwinter:great_stove"
+    "harshwinter:great_stove",
+    "harshwinter:chimney",
+    "harshwinter:oil_lamp"
   ]
 }

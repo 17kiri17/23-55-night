@@ -10,15 +10,22 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
-/** Горячий напиток: пьётся как зелье, даёт эффект «Тепло внутри», возвращает пустую бутылку. */
+/** Еда или напиток в бутылке: после употребления возвращает пустую бутылку. */
 public class HotDrinkItem extends Item {
+    private final boolean drink;
+
     public HotDrinkItem(Properties properties) {
+        this(properties, true);
+    }
+
+    public HotDrinkItem(Properties properties, boolean drink) {
         super(properties);
+        this.drink = drink;
     }
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.DRINK;
+        return drink ? UseAnim.DRINK : UseAnim.EAT;
     }
 
     @Override
@@ -28,7 +35,7 @@ public class HotDrinkItem extends Item {
 
     @Override
     public SoundEvent getEatingSound() {
-        return SoundEvents.GENERIC_DRINK;
+        return drink ? SoundEvents.GENERIC_DRINK : SoundEvents.GENERIC_EAT;
     }
 
     @Override

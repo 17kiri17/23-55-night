@@ -1,0 +1,77 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hide": "harshwinter:block/rack_raw_meat",
+    "particle": "harshwinter:block/rack_raw_meat"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        3,
+        7.8
+      ],
+      "to": [
+        12.5,
+        14,
+        8.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            2,
+            12.5,
+            13
+          ],
+          "texture": "#hide"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            2,
+            12.5,
+            13
+          ],
+          "texture": "#hide"
+        },
+        "east": {
+          "uv": [
+            7,
+            2,
+            8,
+            13
+          ],
+          "texture": "#hide"
+        },
+        "west": {
+          "uv": [
+            7,
+            2,
+            8,
+            13
+          ],
+          "texture": "#hide"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            7,
+            12.5,
+            8
+          ],
+          "texture": "#hide"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            7,
+            12.5,
+            8
+          ],
+          "texture": "#hide"
+        }
+      }
+    }
+  ]
+}

@@ -141,6 +141,29 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        // --- свежесть еды
+        Long expiry = stack.get(net.harshwinter.registry.ModDataComponents.EXPIRY.get());
+        long life = net.harshwinter.survival.Spoilage.shelfLife(stack);
+        Minecraft mc = Minecraft.getInstance();
+        if (life > 0) {
+            if (expiry == null || mc.level == null) {
+                event.getToolTip().add(Component.translatable("tooltip.harshwinter.perishable", life / 24000)
+                        .withStyle(ChatFormatting.DARK_GREEN));
+            } else {
+                long left = expiry - mc.level.getGameTime();
+                float frac = (float) left / life;
+                String key = frac > 0.6F ? "tooltip.harshwinter.fresh" : frac > 0.25F ? "tooltip.harshwinter.aging"
+                        : "tooltip.harshwinter.spoiling";
+                ChatFormatting col = frac > 0.6F ? ChatFormatting.GREEN : frac > 0.25F ? ChatFormatting.YELLOW : ChatFormatting.RED;
+                Component time = left >= 24000
+                        ? Component.translatable("unit.harshwinter.days", left / 24000)
+                        : Component.translatable("unit.harshwinter.hours", Math.max(1, left / 1000));
+                event.getToolTip().add(Component.translatable(key, time).withStyle(col));
+            }
+        }
+        if (Boolean.TRUE.equals(stack.get(net.harshwinter.registry.ModDataComponents.SNOWSHOES.get()))) {
+            event.getToolTip().add(Component.translatable("tooltip.harshwinter.snowshoes").withStyle(ChatFormatting.AQUA));
+        }
         float base = ArmorWarmth.base(stack);
         float lining = ArmorWarmth.liningBonus(stack);
         if (base + lining <= 0.0F) return;

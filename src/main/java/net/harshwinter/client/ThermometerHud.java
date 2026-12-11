@@ -102,6 +102,18 @@ public final class ThermometerHud {
 
         // --- строки над термометром (снизу вверх)
         int lineY = bottom - 33;
+        if (ClientTemperature.roomIssue == 1) {
+            g.drawString(font, Component.translatable("hud.harshwinter.smoke"), x, lineY, 0xFFFF6A5A, true);
+            lineY -= 10;
+        } else if (ClientTemperature.roomIssue == 2) {
+            g.drawString(font, Component.translatable("hud.harshwinter.door_open"), x, lineY, 0xFFFFD05A, true);
+            lineY -= 10;
+        }
+        if (ClientTemperature.frostbite >= 1.0F && !creative) {
+            g.drawString(font, Component.translatable("hud.harshwinter.frostbite", (int) ClientTemperature.frostbite),
+                    x, lineY, 0xFF9FB8FF, true);
+            lineY -= 10;
+        }
         if (ClientTemperature.inRoom) {
             Component material = Component.translatable("material.harshwinter." + ClientTemperature.material.key);
             String heat = String.format("%+.0f°", ClientTemperature.roomHeat);
@@ -129,6 +141,35 @@ public final class ThermometerHud {
             Integer col = d.season().color.getColor();
             g.drawString(font, line, x, lineY, col == null ? 0xFFFFFFFF : 0xFF000000 | col, true);
         }
+    }
+
+    // ---------------------------------------------------------------- жажда
+
+    private static final ResourceLocation THIRST = net.harshwinter.HarshWinter.id("textures/gui/thirst.png");
+
+    /** 10 капель над полоской сытости: полная, половина, пустая. */
+    public static void renderThirst(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || mc.options.hideGui || player.isCreative() || player.isSpectator()) return;
+        if (!(mc.gameMode != null && mc.gameMode.canHurtPlayer())) return;
+        int w = g.guiWidth(), h = g.guiHeight();
+        int right = w / 2 + 91;
+        int y = h - 49;
+        if (player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER) || player.getAirSupply() < player.getMaxAirSupply()) y -= 10;
+        float thirst = ClientTemperature.thirst;
+        boolean sick = player.hasEffect(net.harshwinter.registry.ModEffects.DYSENTERY);
+        RenderSystem.enableBlend();
+        for (int i = 0; i < 10; i++) {
+            int x = right - i * 8 - 9;
+            int yy = y;
+            if (thirst < 4.0F && (player.tickCount + i * 3) % 20 < 3) yy += 1; // подрагивают при сильной жажде
+            g.blit(THIRST, x, yy, 18.0F, sick ? 9.0F : 0.0F, 9, 9, 27, 18);           // пустая
+            float v = thirst - i * 2;
+            if (v >= 2.0F) g.blit(THIRST, x, yy, 0.0F, sick ? 9.0F : 0.0F, 9, 9, 27, 18);
+            else if (v >= 1.0F) g.blit(THIRST, x, yy, 9.0F, sick ? 9.0F : 0.0F, 9, 9, 27, 18);
+        }
+        RenderSystem.disableBlend();
     }
 
     /** Цвет от синего (замерзание) к нормальному зелёному. */

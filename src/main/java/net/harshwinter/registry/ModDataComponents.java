@@ -22,5 +22,15 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("lining",
                     builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Когда еда испортится (игровое время, тики). Холод отодвигает этот момент. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> EXPIRY =
+            COMPONENTS.registerComponentType("expiry",
+                    builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+
+    /** К ботинкам привязаны снегоступы. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SNOWSHOES =
+            COMPONENTS.registerComponentType("snowshoes",
+                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModDataComponents() {}
 }

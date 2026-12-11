@@ -11,7 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Анализ помещения: «заливает» воздух от точки, пока не упрётся в стены.
  * Если заливка не вытекла наружу — это замкнутая комната. Считаем:
- * объём, теплоизоляцию стен, мощность всех источников тепла внутри и долю стеклянной крыши.
+ * объём, теплоизоляцию стен, мощность источников тепла, долю стеклянной крыши
+ * и огонь без дымохода. Открытая дверь — дыра, через которую тепло уходит.
  */
 public final class Room {
     public static final int MAX_VOLUME = 1500;
@@ -24,8 +25,9 @@ public final class Room {
     public static final float MAX_ROOM_HEAT = 40.0F;
 
     public record Result(boolean enclosed, int volume, float insulation, Shelter.Material material,
-                         float power, float glassRoof) {
-        public static final Result OPEN = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F);
+                         float power, float glassRoof, int smoke, boolean openDoor) {
+        public static final Result OPEN = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, false);
+        public static final Result OPEN_DOOR = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, true);
 
         /** Сколько °C добавляет отопление в этой комнате. */
         public float heating() {
@@ -58,7 +60,8 @@ public final class Room {
         float power = 0.0F;
         float insulationSum = 0.0F;
         int[] materialCounts = new int[Shelter.Material.values().length];
-        int roofCells = 0, glassRoofCells = 0;
+        int roofCells = 0, glassRoofCells = 0, smoke = 0;
+        boolean openDoor = false;
 
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         while (!queue.isEmpty()) {
@@ -68,15 +71,19 @@ public final class Room {
             // Источник тепла прямо в воздухе комнаты (костёр, факел, фонарь, огонь)
             BlockState here = level.getBlockState(p.set(cx, cy, cz));
             if (!here.isAir()) {
+                if (Shelter.isOpenDoor(here)) openDoor = true;
                 HeatSources.Source s = HeatSources.sourceOf(here);
-                if (s != null) power += s.power();
+                if (s != null) {
+                    power += s.power();
+                    if (Chimney.needsChimney(here) && !Chimney.isVented(level, p.immutable(), here)) smoke++;
+                }
             }
 
             for (Direction d : Direction.values()) {
                 int nx = cx + d.getStepX(), ny = cy + d.getStepY(), nz = cz + d.getStepZ();
                 if (Math.abs(nx - start.getX()) > MAX_HORIZONTAL || Math.abs(nz - start.getZ()) > MAX_HORIZONTAL
                         || ny < start.getY() - MAX_DOWN || ny > start.getY() + MAX_UP) {
-                    return Result.OPEN; // упёрлись в границу поиска — помещение открыто или огромно
+                    return openDoor ? Result.OPEN_DOOR : Result.OPEN;
                 }
                 long key = BlockPos.asLong(nx, ny, nz);
                 if (visited.contains(key) || walls.contains(key)) continue;
@@ -89,14 +96,17 @@ public final class Room {
                     insulationSum += m.insulation;
                     materialCounts[m.ordinal()]++;
                     HeatSources.Source s = HeatSources.sourceOf(state);
-                    if (s != null) power += s.power(); // печь, встроенная в стену
+                    if (s != null) {
+                        power += s.power(); // печь, встроенная в стену
+                        if (Chimney.needsChimney(state) && !Chimney.isVented(level, p.immutable(), state)) smoke++;
+                    }
                     if (d == Direction.UP) {
                         roofCells++;
                         if (m == Shelter.Material.GLASS) glassRoofCells++;
                     }
                 } else {
                     visited.add(key);
-                    if (visited.size() > MAX_VOLUME) return Result.OPEN;
+                    if (visited.size() > MAX_VOLUME) return openDoor ? Result.OPEN_DOOR : Result.OPEN;
                     queue.enqueue(key);
                 }
             }
@@ -113,7 +123,7 @@ public final class Room {
         }
         float insulation = Mth.clamp(insulationSum / walls.size(), 0.0F, 1.0F);
         float glass = roofCells == 0 ? 0.0F : (float) glassRoofCells / roofCells;
-        return new Result(true, visited.size(), insulation, main, power, glass);
+        return new Result(true, visited.size(), insulation, main, power, glass, smoke, false);
     }
 
     private Room() {}

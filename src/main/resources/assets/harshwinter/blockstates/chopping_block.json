@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "has_log=false": {
+      "model": "harshwinter:block/chopping_block"
+    },
+    "has_log=true": {
+      "model": "harshwinter:block/chopping_block_log"
+    }
+  }
+}

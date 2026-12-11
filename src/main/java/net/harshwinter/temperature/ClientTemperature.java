@@ -20,6 +20,9 @@ public final class ClientTemperature {
     public static int daysPerSeason = 6;
     public static boolean seasons = true;
     public static boolean received = false;
+    public static float thirst = 20.0F;
+    public static float frostbite = 0.0F;
+    public static byte roomIssue = 0;
 
     public static void update(TemperaturePayload p) {
         body = p.body();
@@ -43,6 +46,9 @@ public final class ClientTemperature {
         shelter = 0.0F;
         inRoom = false;
         received = false;
+        thirst = 20.0F;
+        frostbite = 0.0F;
+        roomIssue = 0;
     }
 
     private ClientTemperature() {}

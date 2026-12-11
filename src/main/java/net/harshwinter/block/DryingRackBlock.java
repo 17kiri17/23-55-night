@@ -43,11 +43,15 @@ public class DryingRackBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Content> CONTENT = EnumProperty.create("content", Content.class);
 
+    public static final net.minecraft.tags.TagKey<Item> JERKY_MEAT = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, net.harshwinter.HarshWinter.id("jerky_meat"));
+
     private static final VoxelShape SHAPE_NS = Block.box(0, 0, 6, 16, 16, 10);
     private static final VoxelShape SHAPE_EW = Block.box(6, 0, 0, 10, 16, 16);
 
     public enum Content implements StringRepresentable {
-        EMPTY("empty"), RAW_HIDE("raw_hide"), RAW_PELT("raw_pelt"), LEATHER("leather"), FUR("fur");
+        EMPTY("empty"), RAW_HIDE("raw_hide"), RAW_PELT("raw_pelt"), LEATHER("leather"), FUR("fur"),
+        RAW_MEAT("raw_meat"), JERKY("jerky");
 
         private final String name;
 
@@ -61,11 +65,11 @@ public class DryingRackBlock extends BaseEntityBlock {
         }
 
         public boolean isRaw() {
-            return this == RAW_HIDE || this == RAW_PELT;
+            return this == RAW_HIDE || this == RAW_PELT || this == RAW_MEAT;
         }
 
         public Content dried() {
-            return this == RAW_HIDE ? LEATHER : this == RAW_PELT ? FUR : this;
+            return this == RAW_HIDE ? LEATHER : this == RAW_PELT ? FUR : this == RAW_MEAT ? JERKY : this;
         }
 
         public ItemStack stack() {
@@ -74,6 +78,8 @@ public class DryingRackBlock extends BaseEntityBlock {
                 case RAW_PELT -> ModItems.RAW_PELT.get();
                 case LEATHER -> Items.LEATHER;
                 case FUR -> ModItems.FUR.get();
+                case RAW_MEAT -> Items.BEEF;
+                case JERKY -> ModItems.JERKY.get();
                 case EMPTY -> Items.AIR;
             };
             return new ItemStack(item);
@@ -130,11 +136,12 @@ public class DryingRackBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         Content c = stack.is(ModItems.RAW_HIDE.get()) ? Content.RAW_HIDE
-                : stack.is(ModItems.RAW_PELT.get()) ? Content.RAW_PELT : null;
+                : stack.is(ModItems.RAW_PELT.get()) ? Content.RAW_PELT
+                : stack.is(JERKY_MEAT) ? Content.RAW_MEAT : null;
         if (c == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide) {
             level.setBlock(pos, state.setValue(CONTENT, c), Block.UPDATE_ALL);
-            if (level.getBlockEntity(pos) instanceof DryingRackBlockEntity be) be.reset();
+            if (level.getBlockEntity(pos) instanceof DryingRackBlockEntity be) be.reset(stack.copyWithCount(1));
             if (!player.hasInfiniteMaterials()) stack.shrink(1);
             level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
         }
@@ -152,6 +159,7 @@ public class DryingRackBlock extends BaseEntityBlock {
                 return InteractionResult.SUCCESS;
             }
             ItemStack out = c.stack();
+            if (c == Content.RAW_MEAT && level.getBlockEntity(pos) instanceof DryingRackBlockEntity be) out = be.held();
             if (!player.getInventory().add(out)) player.drop(out, false);
             level.setBlock(pos, state.setValue(CONTENT, Content.EMPTY), Block.UPDATE_ALL);
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 1.0F);
@@ -164,7 +172,9 @@ public class DryingRackBlock extends BaseEntityBlock {
         if (!state.is(newState.getBlock())) {
             Content c = state.getValue(CONTENT);
             if (c != Content.EMPTY && !level.isClientSide) {
-                Block.popResource(level, pos, c.stack());
+                ItemStack drop = c == Content.RAW_MEAT && level.getBlockEntity(pos) instanceof DryingRackBlockEntity be
+                        ? be.held() : c.stack();
+                Block.popResource(level, pos, drop);
             }
         }
         super.onRemove(state, level, pos, newState, moved);

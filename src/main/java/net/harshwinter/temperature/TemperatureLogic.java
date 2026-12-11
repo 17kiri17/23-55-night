@@ -139,6 +139,7 @@ public final class TemperatureLogic {
         else if (player.isInWaterOrRain()) wet = -2.0F;
 
         float feels = ambient + armor + heat + drinks + bottle + wet;
+        if (player.hasEffect(ModEffects.COMMON_COLD)) feels -= 2.0F; // при простуде знобит
         float body = player.getData(ModAttachments.BODY_TEMP);
         return new Snapshot(ambient, feels, body, shelter, room, armor, heat, drinks, bottle);
     }
@@ -158,7 +159,8 @@ public final class TemperatureLogic {
                 body -= Math.min(rate, 0.25F);
             } else if (body < NORMAL_BODY_TEMP) {
                 float rate = 0.05F + (s.feelsLike() - comfort) * 0.01F;
-                body += Math.min(rate, 0.6F) * Config.WARM_SPEED.get().floatValue();
+                float sick = player.hasEffect(ModEffects.COMMON_COLD) ? 0.6F : 1.0F;
+                body += Math.min(rate, 0.6F) * Config.WARM_SPEED.get().floatValue() * sick;
                 body = Math.min(body, NORMAL_BODY_TEMP);
             }
             body = Mth.clamp(body, MIN_BODY_TEMP, NORMAL_BODY_TEMP);
@@ -168,11 +170,35 @@ public final class TemperatureLogic {
 
         player.setData(ModAttachments.BODY_TEMP, body);
         Room.Result room = s.room();
+
+        // --- жажда, болезни, обморожение, порча еды в инвентаре
+        net.harshwinter.survival.Thirst.tick(player, s.feelsLike());
+        net.harshwinter.survival.Health.tick(player, body, s.feelsLike(), room.enclosed() && room.heating() >= 10.0F);
+        if (player.tickCount % 400 == 0) net.harshwinter.survival.Spoilage.tickPlayer(player, s.ambient(), 400);
+
+        // --- дым от огня без дымохода
+        byte issue = 0;
+        if (room.enclosed() && room.smoke() > 0) {
+            issue = 1;
+            int t = SMOKE.merge(player.getUUID(), 1, Integer::sum);
+            if (t > 15 && !player.isCreative()) {
+                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 140, 0, true, false, true));
+                if (t > 45 && t % 5 == 0) player.hurt(player.damageSources().inWall(), 1.0F);
+                if (t == 16) message(player, "message.harshwinter.smoke", ChatFormatting.DARK_GRAY);
+            }
+        } else {
+            SMOKE.remove(player.getUUID());
+            if (!room.enclosed() && room.openDoor()) issue = 2;
+        }
+        PacketDistributor.sendToPlayer(player, new net.harshwinter.network.StatusPayload(
+                player.getData(ModAttachments.THIRST), player.getData(ModAttachments.FROSTBITE), issue));
         PacketDistributor.sendToPlayer(player, new TemperaturePayload(
                 body, s.ambient(), s.feelsLike(), s.insulation(), (byte) s.material().ordinal(), s.armor(),
                 room.enclosed(), room.heating(), room.volume(), room.isGreenhouse(),
                 Seasons.daysPerSeason(), Config.SEASONS.get()));
     }
+
+    private static final java.util.Map<java.util.UUID, Integer> SMOKE = new java.util.HashMap<>();
 
     private static void applyEffects(ServerPlayer player, float body, float prev) {
         if (body < COLD) {

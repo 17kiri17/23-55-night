@@ -2,5 +2,6 @@
   "parent": "minecraft:block/template_torch_wall",
   "textures": {
     "torch": "harshwinter:block/burnt_torch"
-  }
+  },
+  "render_type": "minecraft:cutout"
 }

@@ -43,6 +43,23 @@ public final class ModBlocks {
                     .noOcclusion()
                     .ignitedByLava()));
 
+    public static final DeferredBlock<net.harshwinter.block.ChimneyBlock> CHIMNEY = BLOCKS.register("chimney",
+            () -> new net.harshwinter.block.ChimneyBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+
+    public static final DeferredBlock<net.harshwinter.block.ChoppingBlock> CHOPPING_BLOCK = BLOCKS.register("chopping_block",
+            () -> new net.harshwinter.block.ChoppingBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final DeferredBlock<net.harshwinter.block.WoodpileBlock> WOODPILE = BLOCKS.register("woodpile",
+            () -> new net.harshwinter.block.WoodpileBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+
+    public static final DeferredBlock<net.harshwinter.block.OilLampBlock> OIL_LAMP = BLOCKS.register("oil_lamp",
+            () -> new net.harshwinter.block.OilLampBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.LANTERN).noOcclusion()
+                    .lightLevel(state -> state.getValue(net.harshwinter.block.OilLampBlock.LIT) ? 15 : 0)));
+
     /** Прогоревший факел (стоячий и настенный). Зажечь снова — огнивом или горящим факелом. */
     public static final DeferredBlock<TorchBlock> BURNT_TORCH = BLOCKS.register("burnt_torch",
             () -> new TorchBlock(ParticleTypes.SMOKE, BlockBehaviour.Properties.ofFullCopy(Blocks.TORCH)

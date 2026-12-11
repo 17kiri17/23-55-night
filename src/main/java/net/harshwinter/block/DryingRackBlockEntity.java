@@ -27,9 +27,20 @@ public class DryingRackBlockEntity extends BlockEntity {
         super(ModBlockEntities.DRYING_RACK.get(), pos, state);
     }
 
-    public void reset() {
+    private net.minecraft.world.item.ItemStack held = net.minecraft.world.item.ItemStack.EMPTY;
+
+    public void reset(net.minecraft.world.item.ItemStack original) {
         progress = 0;
+        held = original;
         setChanged();
+    }
+
+    /** Исходный предмет (для мяса — какое именно мясо повесили). */
+    public net.minecraft.world.item.ItemStack held() {
+        net.minecraft.world.item.ItemStack h = held.isEmpty()
+                ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF) : held.copy();
+        held = net.minecraft.world.item.ItemStack.EMPTY;
+        return h;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DryingRackBlockEntity be) {
@@ -65,11 +76,14 @@ public class DryingRackBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Progress", progress);
+        if (!held.isEmpty()) tag.put("Held", held.save(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         progress = tag.getInt("Progress");
+        held = tag.contains("Held") ? net.minecraft.world.item.ItemStack.parseOptional(registries, tag.getCompound("Held"))
+                : net.minecraft.world.item.ItemStack.EMPTY;
     }
 }
