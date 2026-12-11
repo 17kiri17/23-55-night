@@ -35,3 +35,15 @@ jobs:
       - name: Автотесты на сервере Minecraft
         run: ./gradlew runGameTestServer --no-daemon
 
+
+      - name: Проверка клиента (модели и текстуры)
+        continue-on-error: true
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 300 ./gradlew runClient --no-daemon > client.out 2>&1 || true
+          echo "===== ошибки моделей/текстур мода ====="
+          grep -iE "harshwinter" run/logs/latest.log | grep -iE "error|warn|missing|unable|exception|failed" | head -100 || true
+          echo "===== загрузка дошла до меню? ====="
+          grep -iE "Loaded [0-9]+ advancements|Reloading ResourceManager|Created: .*atlas|Narrator" run/logs/latest.log | tail -8 || true
