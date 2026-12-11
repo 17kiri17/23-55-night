@@ -42,7 +42,7 @@ public final class Shelter {
             this.tag = TagKey.create(Registries.BLOCK, HarshWinter.id("insulation/" + key));
         }
 
-        static Material of(BlockState state) {
+        public static Material of(BlockState state) {
             for (Material m : values()) {
                 if (m != OTHER && state.is(m.tag)) return m;
             }
@@ -139,7 +139,7 @@ public final class Shelter {
         return null;
     }
 
-    private static boolean isWall(Level level, BlockPos pos, BlockState state) {
+    public static boolean isWall(Level level, BlockPos pos, BlockState state) {
         if (state.is(PASSABLE_WALLS)) return true;
         if (state.is(BlockTags.LEAVES)) return true;
         return state.isCollisionShapeFullBlock(level, pos);

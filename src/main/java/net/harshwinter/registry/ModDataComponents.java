@@ -17,5 +17,10 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("heat",
                     builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Утепление брони: 1 — шерстяная подкладка, 2 — меховая. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> LINING =
+            COMPONENTS.registerComponentType("lining",
+                    builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {}
 }

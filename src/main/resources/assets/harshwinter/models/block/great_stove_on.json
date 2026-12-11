@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "harshwinter:block/great_stove_top",
+    "front": "harshwinter:block/great_stove_front_on",
+    "side": "harshwinter:block/great_stove_side"
+  }
+}

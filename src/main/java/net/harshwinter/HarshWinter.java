@@ -16,13 +16,14 @@ public class HarshWinter {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public HarshWinter(IEventBus modBus, ModContainer container) {
+        ModDataComponents.COMPONENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModArmorMaterials.ARMOR_MATERIALS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);
-        ModDataComponents.COMPONENTS.register(modBus);
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
+        ModRecipes.SERIALIZERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
 
         modBus.addListener(ModNetwork::register);

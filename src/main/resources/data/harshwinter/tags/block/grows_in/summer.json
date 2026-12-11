@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wheat",
+    "minecraft:carrots",
+    "minecraft:potatoes",
+    "minecraft:beetroots",
+    "minecraft:melon_stem",
+    "minecraft:pumpkin_stem",
+    "minecraft:sweet_berry_bush",
+    "minecraft:sugar_cane",
+    "minecraft:cactus",
+    "minecraft:cocoa",
+    "minecraft:bamboo",
+    "minecraft:bamboo_sapling",
+    "minecraft:torchflower_crop",
+    "minecraft:pitcher_crop"
+  ]
+}

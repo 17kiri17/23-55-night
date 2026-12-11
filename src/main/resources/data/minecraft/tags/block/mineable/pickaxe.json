@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "harshwinter:heater"
+    "harshwinter:heater",
+    "harshwinter:great_stove"
   ]
 }

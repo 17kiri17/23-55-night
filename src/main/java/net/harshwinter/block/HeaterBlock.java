@@ -1,6 +1,9 @@
 package net.harshwinter.block;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.harshwinter.fire.FireManager;
 import net.harshwinter.registry.ModBlockEntities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -13,8 +16,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -34,16 +39,39 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Печка-обогреватель. ПКМ топливом — подкинуть дров/угля. Пока горит — мощно греет всё вокруг.
+ * Печка-обогреватель и большая печь.
+ * ПКМ топливом — загрузить дрова/уголь (печь от этого НЕ загорается).
+ * Разжечь — огнивом, огненным зарядом, горящим факелом (с шансом) или лучковым сверлом.
+ * ПКМ пустой рукой — сколько осталось топлива. Без топлива печь гаснет.
  */
 public class HeaterBlock extends BaseEntityBlock {
-    public static final MapCodec<HeaterBlock> CODEC = simpleCodec(HeaterBlock::new);
+    /** Мощность обогрева комнаты. Костёр — 40. */
+    public static final float HEATER_POWER = 90.0F;
+    public static final float GREAT_STOVE_POWER = 260.0F;
+
+    public static final MapCodec<HeaterBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.FLOAT.fieldOf("power").forGetter(HeaterBlock::power),
+            propertiesCodec()
+    ).apply(i, HeaterBlock::new));
+
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    public HeaterBlock(Properties properties) {
+    private final float power;
+
+    public HeaterBlock(float power, Properties properties) {
         super(properties);
+        this.power = power;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+    }
+
+    public float power() {
+        return power;
+    }
+
+    /** Большая печь жжёт топливо быстрее. */
+    public int fuelUsePerTick() {
+        return power >= GREAT_STOVE_POWER ? 2 : 1;
     }
 
     @Override
@@ -82,13 +110,38 @@ public class HeaterBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        int burn = stack.getBurnTime(RecipeType.SMELTING);
-        if (burn <= 0) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
         if (!(level.getBlockEntity(pos) instanceof HeaterBlockEntity heater)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+
+        // --- разжечь
+        if (!state.getValue(LIT) && (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE) || stack.is(Items.TORCH))) {
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (heater.fuel() <= 0) {
+                player.displayClientMessage(Component.translatable("message.harshwinter.heater_no_fuel")
+                        .withStyle(ChatFormatting.YELLOW), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            boolean torch = stack.is(Items.TORCH);
+            if (torch && level.random.nextFloat() > 0.5F) {
+                player.displayClientMessage(Component.translatable("message.harshwinter.ignite_failed")
+                        .withStyle(ChatFormatting.GRAY), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            if (FireManager.ignite(level, pos, state, player) && !player.hasInfiniteMaterials()) {
+                if (stack.is(Items.FLINT_AND_STEEL)) {
+                    stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND
+                            ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+                } else if (stack.is(Items.FIRE_CHARGE)) {
+                    stack.shrink(1);
+                }
+            }
+            return ItemInteractionResult.CONSUME;
+        }
+
+        // --- подкинуть топливо
+        int burn = stack.getBurnTime(RecipeType.SMELTING);
+        if (burn <= 0) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide) {
             if (!heater.addFuel(burn)) {
                 player.displayClientMessage(Component.translatable("message.harshwinter.heater_full")
@@ -98,11 +151,9 @@ public class HeaterBlock extends BaseEntityBlock {
             ItemStack remainder = stack.getCraftingRemainingItem();
             if (!player.hasInfiniteMaterials()) {
                 stack.shrink(1);
-                if (!remainder.isEmpty() && !player.getInventory().add(remainder)) {
-                    player.drop(remainder, false);
-                }
+                if (!remainder.isEmpty() && !player.getInventory().add(remainder)) player.drop(remainder, false);
             }
-            level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.2F);
+            level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 0.9F);
             player.displayClientMessage(heater.fuelMessage(), true);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -131,8 +182,8 @@ public class HeaterBlock extends BaseEntityBlock {
         double dy = random.nextDouble() * 6.0 / 16.0;
         level.addParticle(ParticleTypes.SMOKE, x + dx, y + dy, z + dz, 0, 0, 0);
         level.addParticle(ParticleTypes.FLAME, x + dx, y + dy, z + dz, 0, 0, 0);
-        if (random.nextInt(4) == 0) {
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + 1.1, z, 0, 0.04, 0);
+        if (random.nextInt(power >= GREAT_STOVE_POWER ? 2 : 4) == 0) {
+            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + 1.1, z, 0, 0.05, 0);
         }
     }
 }

@@ -1,0 +1,195 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "content": "raw_hide"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_hide"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "content": "raw_pelt"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_pelt"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "content": "leather"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_leather"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "content": "fur"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_fur"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "content": "raw_hide"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_hide",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "content": "raw_pelt"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_pelt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "content": "leather"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_leather",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "content": "fur"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_fur",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "content": "raw_hide"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_hide",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "content": "raw_pelt"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_pelt",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "content": "leather"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_leather",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "content": "fur"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_fur",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "content": "raw_hide"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_hide",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "content": "raw_pelt"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_raw_pelt",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "content": "leather"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_leather",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "content": "fur"
+      },
+      "apply": {
+        "model": "harshwinter:block/drying_rack_fur",
+        "y": 270
+      }
+    }
+  ]
+}

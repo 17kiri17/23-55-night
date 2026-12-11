@@ -17,7 +17,12 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.harshwinter"))
                     .icon(() -> new ItemStack(ModItems.FUR_COAT.get()))
                     .displayItems((params, out) -> {
+                        out.accept(ModItems.FLINT_KNIFE.get());
+                        out.accept(ModItems.IRON_KNIFE.get());
+                        out.accept(ModItems.RAW_HIDE.get());
+                        out.accept(ModItems.RAW_PELT.get());
                         out.accept(ModItems.FUR.get());
+                        out.accept(ModItems.DRYING_RACK.get());
                         out.accept(ModItems.FUR_HOOD.get());
                         out.accept(ModItems.FUR_COAT.get());
                         out.accept(ModItems.FUR_PANTS.get());
@@ -31,7 +36,14 @@ public final class ModCreativeTabs {
                         hot.set(ModDataComponents.HEAT.get(),
                                 net.harshwinter.item.HotWaterBottleItem.MAX_HEAT);
                         out.accept(hot);
+                        out.accept(ModItems.TINDER.get());
+                        out.accept(ModItems.FIRE_DRILL.get());
+                        out.accept(ModItems.BURNT_TORCH.get());
                         out.accept(ModItems.HEATER.get());
+                        out.accept(ModItems.GREAT_STOVE.get());
+                        out.accept(ModItems.THERMOMETER.get());
+                        out.accept(ModItems.CALENDAR.get());
+                        out.accept(ModItems.BAROMETER.get());
                     })
                     .build());
 

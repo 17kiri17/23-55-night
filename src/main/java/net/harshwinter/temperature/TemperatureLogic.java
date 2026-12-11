@@ -2,6 +2,7 @@ package net.harshwinter.temperature;
 
 import net.harshwinter.Config;
 import net.harshwinter.blizzard.BlizzardManager;
+import net.harshwinter.blizzard.Severity;
 import net.harshwinter.item.HotWaterBottleItem;
 import net.harshwinter.network.TemperaturePayload;
 import net.harshwinter.registry.ModAttachments;
@@ -23,64 +24,80 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Вся математика температуры. Вызывается раз в секунду для каждого игрока на сервере.
+ * Вся математика температуры.
  *
  * <pre>
- * Температура среды  = биом + высота + время суток + погода + буря (+ укрытие, пещеры)
- * Ощущается как      = среда + тепло одежды + костры/печки рядом + горячие напитки + грелка
- * Температура тела   стремится вниз, если «ощущается» ниже комфортной, и восстанавливается до 36.6, если выше.
+ * Улица      = биом + сезон + высота + ночь/солнце + осадки + буря
+ * Помещение  = улица (смягчённая изоляцией стен) + отопление (мощность печей / объём комнаты)
+ * Ощущается  = среда + одежда + тепло огня рядом + горячие напитки + грелка − мокрая одежда
+ * Тело       остывает, если «ощущается» ниже комфортной, и восстанавливается до 36.6 в тепле.
  * </pre>
  */
 public final class TemperatureLogic {
     public static final float NORMAL_BODY_TEMP = 36.6F;
-    public static final float MIN_BODY_TEMP = 28.0F;
+    public static final float MIN_BODY_TEMP = 27.0F;
 
     /** Пороги переохлаждения. */
-    public static final float CHILLED = 35.5F;
-    public static final float COLD = 34.0F;
-    public static final float FREEZING = 32.5F;
+    public static final float CHILLED = 35.0F;   // озноб: только иней по краям экрана и сообщение
+    public static final float COLD = 32.0F;      // замедление и усталость
+    public static final float FREEZING = 30.5F;  // сильное замедление, слабость, урон
 
-    public record Snapshot(float ambient, float feelsLike, float body, Shelter.Result shelter,
-                           float armor, float heat, float drinks, float bottle) {}
+    public record Snapshot(float ambient, float feelsLike, float body, Shelter.Result shelter, Room.Result room,
+                           float armor, float heat, float drinks, float bottle) {
+        /** Изоляция укрытия: в замкнутой комнате — по стенам, иначе по лучам. */
+        public float insulation() {
+            return room.enclosed() ? room.insulation() : shelter.quality();
+        }
+
+        public Shelter.Material material() {
+            return room.enclosed() ? room.material() : shelter.material();
+        }
+    }
 
     // ---------------------------------------------------------------- среда
 
-    /** Температура среды в точке, без учёта самого игрока. */
-    public static float ambient(Level level, BlockPos head, Shelter.Result shelter) {
+    /** Температура улицы в точке (биом, сезон, высота), без погоды и укрытия. */
+    public static float baseTemperature(Level level, BlockPos pos) {
         float offset = Config.TEMPERATURE_OFFSET.get().floatValue();
-
         if (level.dimensionType().ultraWarm()) return 38.0F + offset; // Незер
         if (level.dimension() == Level.END) return -18.0F + offset;
-
-        Biome biome = level.getBiome(head).value();
+        Biome biome = level.getBiome(pos).value();
         // Ванильная «температура» биома: заснеженные ≈ 0, равнины 0.8, пустыня 2.0.
         float t = biome.getBaseTemperature() * 25.0F - 12.0F + offset;
+        t += Seasons.temperatureOffset(level);
+        if (pos.getY() > 80) t -= (pos.getY() - 80) / 12.0F;
+        return t;
+    }
 
-        // Высоко в горах холоднее
-        if (head.getY() > 80) t -= (head.getY() - 80) / 12.0F;
+    /**
+     * Температура воздуха в точке с учётом погоды и укрытия.
+     * @param insulation 0..1 — насколько укрытие защищает (0 — открытая местность)
+     */
+    public static float ambient(Level level, BlockPos head, float insulation) {
+        float t = baseTemperature(level, head);
+        if (level.dimensionType().ultraWarm() || level.dimension() == Level.END) return t;
 
+        Biome biome = level.getBiome(head).value();
         boolean exposed = level.canSeeSky(head);
-        float q = shelter.quality();
         float exposure = 0.0F; // всё, что зависит от неба и ветра
 
-        if (exposed) {
-            if (!level.isDay()) exposure -= 6.0F;
-            else if (!level.isRaining()) t += 3.0F; // солнце пригревает
-            if (level.isRaining()) {
-                exposure -= biome.coldEnoughToSnow(head) ? 3.0F : 4.0F;
-            }
+        if (!level.isDay()) {
+            exposure -= exposed ? 10.0F : 3.0F; // ночью холоднее, особенно под открытым небом
+        } else if (exposed && !level.isRaining()) {
+            t += 3.0F; // солнце пригревает
+        }
+        if (exposed && level.isRaining()) {
+            exposure -= biome.coldEnoughToSnow(head) ? 3.0F : 4.0F;
         }
 
         float blizzard = BlizzardManager.intensity(level);
         if (blizzard > 0.0F && biome.getBaseTemperature() < 1.0F) {
-            // Под открытым небом — полный удар, в помещении холод всё равно немного просачивается
-            exposure -= (exposed ? 14.0F : 5.0F) * blizzard;
+            Severity s = BlizzardManager.severity(level);
+            exposure -= (exposed ? s.outdoorCold : s.indoorCold) * blizzard;
         }
 
-        t += exposure * (1.0F - q);
-
-        // Укрытие само по себе сохраняет тепло
-        t += 12.0F * q;
+        t += exposure * (1.0F - insulation);
+        t += 12.0F * insulation; // укрытие само по себе сохраняет тепло
 
         // Глубоко под землёй температура стабильная, около +10
         int sea = level.getSeaLevel();
@@ -95,15 +112,20 @@ public final class TemperatureLogic {
 
     public static Snapshot compute(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        BlockPos head = player.blockPosition().above();
+        BlockPos feet = player.blockPosition();
+        BlockPos head = feet.above();
 
         Shelter.Result shelter = Shelter.evaluate(level, player);
-        float ambient = ambient(level, head, shelter);
+        Room.Result room = Room.analyze(level, feet);
+        float insulation = room.enclosed() ? room.insulation() : shelter.quality() * 0.8F;
 
+        float ambient = ambient(level, head, insulation);
         float armor = ArmorWarmth.total(player);
 
-        // В закрытом помещении тепло от огня держится лучше
-        float heat = HeatSources.heatAround(level, player) * (1.0F + 0.8F * shelter.quality())
+        // Тепло: отопление комнаты или огонь рядом (что больше) + немного от второго
+        float roomHeat = room.heating();
+        float nearHeat = HeatSources.heatAround(level, player) * (1.0F + 0.5F * insulation);
+        float heat = Math.max(roomHeat, nearHeat) + 0.25F * Math.min(roomHeat, nearHeat)
                 + HeatSources.heldItemHeat(player);
 
         float drinks = 0.0F;
@@ -118,7 +140,7 @@ public final class TemperatureLogic {
 
         float feels = ambient + armor + heat + drinks + bottle + wet;
         float body = player.getData(ModAttachments.BODY_TEMP);
-        return new Snapshot(ambient, feels, body, shelter, armor, heat, drinks, bottle);
+        return new Snapshot(ambient, feels, body, shelter, room, armor, heat, drinks, bottle);
     }
 
     /** Раз в секунду: пересчитать, обновить тело, наложить эффекты, отправить данные клиенту. */
@@ -145,23 +167,22 @@ public final class TemperatureLogic {
         }
 
         player.setData(ModAttachments.BODY_TEMP, body);
+        Room.Result room = s.room();
         PacketDistributor.sendToPlayer(player, new TemperaturePayload(
-                body, s.ambient(), s.feelsLike(), s.shelter().quality(),
-                (byte) s.shelter().material().ordinal(), s.armor()));
+                body, s.ambient(), s.feelsLike(), s.insulation(), (byte) s.material().ordinal(), s.armor(),
+                room.enclosed(), room.heating(), room.volume(), room.isGreenhouse(),
+                Seasons.daysPerSeason(), Config.SEASONS.get()));
     }
 
     private static void applyEffects(ServerPlayer player, float body, float prev) {
-        if (body < CHILLED) {
-            int slow = body < FREEZING ? 2 : body < COLD ? 1 : 0;
-            add(player, MobEffects.MOVEMENT_SLOWDOWN, slow);
-        }
         if (body < COLD) {
+            add(player, MobEffects.MOVEMENT_SLOWDOWN, body < FREEZING ? 1 : 0);
             add(player, MobEffects.DIG_SLOWDOWN, body < FREEZING ? 1 : 0);
         }
         if (body < FREEZING) {
             add(player, MobEffects.WEAKNESS, 0);
             if (Config.FREEZE_DAMAGE.get() && player.tickCount % 40 < 20) {
-                float dmg = body < 30.5F ? 2.0F : 1.0F;
+                float dmg = body < 29.0F ? 2.0F : 1.0F;
                 player.hurt(player.damageSources().freeze(), dmg);
             }
         }
@@ -177,7 +198,6 @@ public final class TemperatureLogic {
     }
 
     private static void add(ServerPlayer player, Holder<MobEffect> effect, int amplifier) {
-        // ambient = true, без частиц, но со значком
         player.addEffect(new MobEffectInstance(effect, 50, amplifier, true, false, true));
     }
 

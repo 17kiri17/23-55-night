@@ -10,55 +10,71 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue TEMPERATURE_OFFSET = B
             .comment("Сдвиг температуры всего мира в °C. Отрицательное значение — ещё суровее.")
             .defineInRange("temperature.globalOffset", 0.0, -40.0, 40.0);
-
     public static final ModConfigSpec.DoubleValue COMFORT_TEMPERATURE = B
             .comment("Ощущаемая температура (°C), ниже которой персонаж начинает остывать.")
             .defineInRange("temperature.comfort", 12.0, -30.0, 40.0);
-
     public static final ModConfigSpec.DoubleValue COLD_SPEED = B
             .comment("Множитель скорости остывания тела.")
             .defineInRange("temperature.coldSpeed", 1.0, 0.0, 10.0);
-
     public static final ModConfigSpec.DoubleValue WARM_SPEED = B
             .comment("Множитель скорости согревания тела.")
             .defineInRange("temperature.warmSpeed", 1.0, 0.0, 10.0);
-
     public static final ModConfigSpec.BooleanValue FREEZE_DAMAGE = B
             .comment("Наносить урон при сильном переохлаждении.")
             .define("temperature.freezeDamage", true);
+
+    // ---- Сезоны ----
+    public static final ModConfigSpec.BooleanValue SEASONS = B
+            .comment("Включить смену времён года. Мир начинается с весны.")
+            .define("seasons.enabled", true);
+    public static final ModConfigSpec.IntValue DAYS_PER_SEASON = B
+            .comment("Длина одного сезона в игровых сутках.")
+            .defineInRange("seasons.daysPerSeason", 6, 1, 100);
+    public static final ModConfigSpec.BooleanValue SEASONAL_CROPS = B
+            .comment("Урожай растёт только в свой сезон и в тепле (или в теплице).")
+            .define("seasons.seasonalCrops", true);
+    public static final ModConfigSpec.BooleanValue FROST_KILLS_CROPS = B
+            .comment("Сильный мороз может погубить посевы на открытом воздухе.")
+            .define("seasons.frostKillsCrops", true);
 
     // ---- Бури ----
     public static final ModConfigSpec.BooleanValue BLIZZARDS = B
             .comment("Включить снежные бури.")
             .define("blizzard.enabled", true);
-
     public static final ModConfigSpec.IntValue BLIZZARD_MIN_INTERVAL = B
-            .comment("Минимальная пауза между бурями (тики, 24000 = сутки).")
+            .comment("Минимальная пауза между бурями (тики, 24000 = сутки). Зимой бури в 2 раза чаще.")
             .defineInRange("blizzard.minInterval", 24000, 1200, 10_000_000);
-
     public static final ModConfigSpec.IntValue BLIZZARD_MAX_INTERVAL = B
             .comment("Максимальная пауза между бурями (тики).")
             .defineInRange("blizzard.maxInterval", 60000, 1200, 10_000_000);
-
     public static final ModConfigSpec.IntValue BLIZZARD_MIN_DURATION = B
-            .comment("Минимальная длительность бури (тики, 1200 = минута).")
-            .defineInRange("blizzard.minDuration", 3600, 200, 1_000_000);
-
+            .comment("Минимальная длительность сильной бури (тики). Слабые короче, ледяной шторм длиннее.")
+            .defineInRange("blizzard.minDuration", 4800, 200, 1_000_000);
     public static final ModConfigSpec.IntValue BLIZZARD_MAX_DURATION = B
-            .comment("Максимальная длительность бури (тики).")
-            .defineInRange("blizzard.maxDuration", 9600, 200, 1_000_000);
-
+            .comment("Максимальная длительность сильной бури (тики).")
+            .defineInRange("blizzard.maxDuration", 8400, 200, 1_000_000);
     public static final ModConfigSpec.BooleanValue SNOW_ACCUMULATION = B
-            .comment("Буря засыпает мир снегом и замораживает воду.")
+            .comment("Буря засыпает мир снегом и замораживает воду, весной и летом снег тает.")
             .define("blizzard.snowAccumulation", true);
+    public static final ModConfigSpec.DoubleValue SNOW_AMOUNT = B
+            .comment("Множитель количества снега, который насыпают бури.")
+            .defineInRange("blizzard.snowAmount", 1.0, 0.0, 5.0);
 
-    public static final ModConfigSpec.IntValue MAX_SNOW_LAYERS = B
-            .comment("Максимальная высота сугробов, которую насыпает буря (слоёв, 8 = целый блок).")
-            .defineInRange("blizzard.maxSnowLayers", 4, 1, 8);
+    // ---- Огонь ----
+    public static final ModConfigSpec.BooleanValue CAMPFIRE_FUEL = B
+            .comment("Костры ставятся потухшими, их надо разжечь и подкидывать топливо. Без топлива и в бурю гаснут.")
+            .define("fire.campfiresNeedFuel", true);
+    public static final ModConfigSpec.BooleanValue TORCHES_BURN_OUT = B
+            .comment("Поставленные факелы со временем прогорают, в бурю и под дождём быстрее.")
+            .define("fire.torchesBurnOut", true);
+    public static final ModConfigSpec.IntValue TORCH_BURN_TIME = B
+            .comment("Сколько горит факел в хорошую погоду (тики, 24000 = сутки).")
+            .defineInRange("fire.torchBurnTime", 36000, 200, 10_000_000);
 
-    public static final ModConfigSpec.IntValue SNOW_PLACEMENTS_PER_TICK = B
-            .comment("Сколько попыток насыпать снег делается за тик вокруг каждого игрока.")
-            .defineInRange("blizzard.snowPlacementsPerTick", 6, 0, 64);
+    // ---- Охота ----
+    public static final ModConfigSpec.BooleanValue KNIFE_FOR_HIDES = B
+            .comment("Кожу и мех можно получить только ножом для разделки (сырые шкуры, потом сушка).")
+            .define("hunting.knifeForHides", true);
 
     // ---- Интерфейс ----
     public static final ModConfigSpec.BooleanValue SHOW_HUD = B

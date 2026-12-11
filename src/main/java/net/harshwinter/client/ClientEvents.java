@@ -2,6 +2,7 @@ package net.harshwinter.client;
 
 import net.harshwinter.HarshWinter;
 import net.harshwinter.blizzard.BlizzardManager;
+import net.harshwinter.blizzard.Severity;
 import net.harshwinter.temperature.ArmorWarmth;
 import net.harshwinter.temperature.ClientTemperature;
 import net.harshwinter.temperature.TemperatureLogic;
@@ -14,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +27,8 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+import java.util.List;
 
 @EventBusSubscriber(modid = HarshWinter.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
@@ -37,7 +42,13 @@ public final class ClientEvents {
         return BlizzardManager.clientIntensity * exposure;
     }
 
-    // ---------------------------------------------------------------- снег бури
+    /** Направление ветра (медленно меняется со временем). */
+    private static Vec3 wind(Level level, float strength) {
+        double angle = (level.getGameTime() / 2400.0) * Math.PI * 2;
+        return new Vec3(Math.cos(angle) * strength, 0, Math.sin(angle) * strength);
+    }
+
+    // ---------------------------------------------------------------- снег и ветер
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -55,14 +66,24 @@ public final class ClientEvents {
         if (intensity <= 0.01F) return;
         if (level.getBiome(player.blockPosition()).value().getBaseTemperature() >= 1.0F) return;
 
+        Severity severity = BlizzardManager.clientSeverity;
+        float windBase = switch (severity) {
+            case WEAK -> 0.35F;
+            case STRONG -> 0.7F;
+            case EXTREME -> 1.2F;
+        };
+        float windStrength = windBase * intensity;
+        Vec3 w = wind(level, windStrength);
+
+        // Ледяной шторм сносит игрока ветром
+        if (severity == Severity.EXTREME && outside && !player.isCreative() && !player.isSpectator()
+                && !player.isPassenger()) {
+            player.setDeltaMovement(player.getDeltaMovement().add(w.x * 0.012, 0, w.z * 0.012));
+        }
+
         RandomSource r = level.random;
         Vec3 eye = player.getEyePosition();
-        // ветер дует в одну сторону, медленно меняя направление
-        double windAngle = (level.getGameTime() / 2400.0) * Math.PI * 2;
-        double wx = Math.cos(windAngle) * 0.6 * intensity;
-        double wz = Math.sin(windAngle) * 0.6 * intensity;
-
-        int count = Math.round(45 * intensity);
+        int count = Math.round((severity == Severity.WEAK ? 25 : severity == Severity.STRONG ? 50 : 90) * intensity);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int i = 0; i < count; i++) {
             double x = eye.x + (r.nextDouble() - 0.5) * 24;
@@ -71,8 +92,8 @@ public final class ClientEvents {
             p.set(x, y, z);
             if (!level.canSeeSky(p)) continue;
             level.addParticle(r.nextInt(3) == 0 ? ParticleTypes.WHITE_ASH : ParticleTypes.SNOWFLAKE,
-                    x, y, z, wx + (r.nextDouble() - 0.5) * 0.1, -0.15 - r.nextDouble() * 0.1,
-                    wz + (r.nextDouble() - 0.5) * 0.1);
+                    x, y, z, w.x + (r.nextDouble() - 0.5) * 0.1, -0.15 - r.nextDouble() * 0.1,
+                    w.z + (r.nextDouble() - 0.5) * 0.1);
         }
     }
 
@@ -83,7 +104,7 @@ public final class ClientEvents {
         if (event.getType() != FogType.NONE) return;
         float b = blizzardHere();
         if (b <= 0.01F) return;
-        float far = Mth.lerp(b, event.getFarPlaneDistance(), 22.0F);
+        float far = Mth.lerp(b, event.getFarPlaneDistance(), BlizzardManager.clientSeverity.fogDistance);
         if (far < event.getFarPlaneDistance()) {
             event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), far * 0.05F));
             event.setFarPlaneDistance(far);
@@ -108,8 +129,8 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
         float body = ThermometerHud.shownBody();
-        if (body >= TemperatureLogic.COLD) return;
-        float k = Mth.clamp((TemperatureLogic.COLD - body) / 3.0F, 0.0F, 1.0F);
+        if (body >= 33.5F) return;
+        float k = Mth.clamp((33.5F - body) / 3.0F, 0.0F, 1.0F);
         double t = mc.player.tickCount + event.getPartialTick();
         event.setRoll(event.getRoll() + (float) Math.sin(t * 2.7) * 0.8F * k);
         event.setYaw(event.getYaw() + (float) Math.sin(t * 3.3) * 0.4F * k);
@@ -119,13 +140,27 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
-        float warmth = ArmorWarmth.of(event.getItemStack());
-        if (warmth > 0.0F) {
-            String v = warmth == Math.floor(warmth) ? String.valueOf((int) warmth) : String.valueOf(warmth);
-            int idx = Math.min(1, event.getToolTip().size());
-            event.getToolTip().add(idx, Component.translatable("tooltip.harshwinter.warmth", v)
-                    .withStyle(ChatFormatting.GOLD));
+        ItemStack stack = event.getItemStack();
+        float base = ArmorWarmth.base(stack);
+        float lining = ArmorWarmth.liningBonus(stack);
+        if (base + lining <= 0.0F) return;
+        List<Component> tip = event.getToolTip();
+        int idx = Math.min(1, tip.size());
+        tip.add(idx, Component.translatable("tooltip.harshwinter.warmth", fmt(base + lining)).withStyle(ChatFormatting.GOLD));
+        if (stack.getItem() instanceof ArmorItem armor) {
+            int l = ArmorWarmth.lining(stack);
+            if (l > 0) {
+                tip.add(idx + 1, Component.translatable("tooltip.harshwinter.lining_" + (l == ArmorWarmth.LINING_FUR ? "fur" : "wool"),
+                        fmt(lining)).withStyle(ChatFormatting.YELLOW));
+            } else {
+                tip.add(idx + 1, Component.translatable("tooltip.harshwinter.lining_hint",
+                        ArmorWarmth.liningCost(armor.getType())).withStyle(ChatFormatting.DARK_GRAY));
+            }
         }
+    }
+
+    private static String fmt(float v) {
+        return v == Math.floor(v) ? String.valueOf((int) v) : String.valueOf(v);
     }
 
     // ---------------------------------------------------------------- выход из мира

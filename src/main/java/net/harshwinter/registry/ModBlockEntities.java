@@ -1,6 +1,7 @@
 package net.harshwinter.registry;
 
 import net.harshwinter.HarshWinter;
+import net.harshwinter.block.DryingRackBlockEntity;
 import net.harshwinter.block.HeaterBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -13,8 +14,13 @@ public final class ModBlockEntities {
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeaterBlockEntity>> HEATER =
-            BLOCK_ENTITIES.register("heater",
-                    () -> BlockEntityType.Builder.of(HeaterBlockEntity::new, ModBlocks.HEATER.get()).build(null));
+            BLOCK_ENTITIES.register("heater", () -> BlockEntityType.Builder.of(HeaterBlockEntity::new,
+                    ModBlocks.HEATER.get(), ModBlocks.GREAT_STOVE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingRackBlockEntity>> DRYING_RACK =
+            BLOCK_ENTITIES.register("drying_rack", () -> BlockEntityType.Builder.of(DryingRackBlockEntity::new,
+                    ModBlocks.DRYING_RACK.get()).build(null));
 
     private ModBlockEntities() {}
 }
