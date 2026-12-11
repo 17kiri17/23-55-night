@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:cooler"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.cool_down"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.cool_down.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harshwinter:cooler"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "harshwinter:warm_home"
+}

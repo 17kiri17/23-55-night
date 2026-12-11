@@ -22,6 +22,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Boar::new, MobCategory.CREATURE).sized(0.9F, 0.9F).clientTrackingRange(10)
                     .build("boar"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<net.harshwinter.entity.Bear>> BEAR = ENTITIES.register("bear",
+            () -> EntityType.Builder.of(net.harshwinter.entity.Bear::new, MobCategory.CREATURE).sized(1.4F, 1.4F).clientTrackingRange(10)
+                    .build("bear"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Sled>> SLED = ENTITIES.register("sled",
             () -> EntityType.Builder.<Sled>of(Sled::new, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10)
                     .build("sled"));

@@ -83,7 +83,7 @@ public final class ThermometerHud {
             g.fill(tubeX, tubeTop, tubeX + 4, tubeBottom, 0xFF3A4050);
             g.fill(x - 1, bottom - 8, x + 9, bottom + 1, border);
             g.fill(x, bottom - 7, x + 8, bottom, color(shownBody));
-            float fill = Mth.clamp((shownBody - 28.0F) / (TemperatureLogic.NORMAL_BODY_TEMP - 28.0F), 0.0F, 1.0F);
+            float fill = Mth.clamp((shownBody - 28.0F) / (40.0F - 28.0F), 0.0F, 1.0F);
             int fillTop = tubeBottom - Math.round((tubeBottom - tubeTop) * fill);
             g.fill(tubeX, fillTop, tubeX + 4, tubeBottom, color(shownBody));
             g.fill(tubeX + 1, tubeTop + 1, tubeX + 2, tubeBottom - 1, 0x40FFFFFF);
@@ -174,6 +174,8 @@ public final class ThermometerHud {
 
     /** Цвет от синего (замерзание) к нормальному зелёному. */
     private static int color(float body) {
+        if (body > TemperatureLogic.HEATSTROKE) return 0xFFFF4A3A;
+        if (body > TemperatureLogic.HOT) return 0xFFFFA040;
         if (body >= 36.0F) return 0xFF6BE36B;
         if (body >= TemperatureLogic.CHILLED) return 0xFFB8E86B;
         if (body >= TemperatureLogic.COLD) return 0xFF8FD8FF;

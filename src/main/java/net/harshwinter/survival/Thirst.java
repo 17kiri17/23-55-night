@@ -67,6 +67,8 @@ public final class Thirst {
         if (stack.is(Items.HONEY_BOTTLE)) return 3.0F;
         if (stack.is(Items.MUSHROOM_STEW) || stack.is(Items.RABBIT_STEW) || stack.is(Items.BEETROOT_SOUP)
                 || stack.is(Items.SUSPICIOUS_STEW)) return 3.0F;
+        if (stack.is(ModItems.VEGETABLE_SOUP.get()) || stack.is(ModItems.MEAT_STEW.get())
+                || stack.is(ModItems.FISH_SOUP.get()) || stack.is(ModItems.PORRIDGE.get())) return 4.0F;
         if (stack.is(Items.MELON_SLICE)) return 2.0F;
         if (stack.is(Items.SWEET_BERRIES) || stack.is(Items.GLOW_BERRIES) || stack.is(Items.APPLE)) return 1.0F;
         return 0.0F;

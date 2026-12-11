@@ -53,9 +53,13 @@ public final class ModCreativeTabs {
                                 ModItems.FIREWOOD.get(), ModItems.CHOPPING_BLOCK.get(), ModItems.WOODPILE.get(),
                                 ModItems.CHIMNEY.get(), ModItems.OIL_LAMP.get(), ModItems.FUR_BLANKET.get(),
                                 ModItems.SNOWSHOES.get(), ModItems.DOG_HARNESS.get(), ModItems.WOLF_COAT.get(),
-                                ModItems.SLED.get(), ModItems.DEER_SPAWN_EGG.get(), ModItems.BOAR_SPAWN_EGG.get()}) {
+                                ModItems.SLED.get(), ModItems.DEER_SPAWN_EGG.get(), ModItems.BOAR_SPAWN_EGG.get(),
+                                ModItems.BEAR_SPAWN_EGG.get(), ModItems.COOLER.get(), ModItems.COOKING_POT.get(),
+                                ModItems.VEGETABLE_SOUP.get(), ModItems.MEAT_STEW.get(), ModItems.FISH_SOUP.get(),
+                                ModItems.PORRIDGE.get(), ModItems.ICE_PICK.get()}) {
                             out.accept(it);
                         }
+                        out.accept(net.harshwinter.survival.Journal.create());
                     })
                     .build());
 

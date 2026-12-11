@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:dog_harness"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.dog_team"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.dog_team.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harshwinter:dog_harness"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "harshwinter:sled"
+}

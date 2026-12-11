@@ -49,6 +49,10 @@ public final class Hazards {
                 boolean shoes = Boolean.TRUE.equals(p.getItemBySlot(EquipmentSlot.FEET).get(ModDataComponents.SNOWSHOES.get()));
                 slow = shoes ? 0.0 : Math.min(0.45, (layers - 2) * 0.08);
             }
+            // весенняя грязь
+            if (at.is(Blocks.MUD) || p.level().getBlockState(p.blockPosition().below()).is(Blocks.MUD)) {
+                slow = Math.max(slow, 0.15);
+            }
         }
         AttributeModifier cur = speed.getModifier(DEEP_SNOW);
         if (slow <= 0.0) {

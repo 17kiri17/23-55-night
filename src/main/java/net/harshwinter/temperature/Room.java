@@ -33,7 +33,7 @@ public final class Room {
         public float heating() {
             if (!enclosed || volume <= 0) return 0.0F;
             float retention = 0.5F + 0.5F * insulation;
-            return Math.min(MAX_ROOM_HEAT, power / volume * HEAT_FACTOR * retention);
+            return Mth.clamp(power / volume * HEAT_FACTOR * retention, -30.0F, MAX_ROOM_HEAT);
         }
 
         /** Сколько нужно мощности, чтобы отопление дало +targetHeat °C. */

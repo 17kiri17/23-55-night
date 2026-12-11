@@ -104,6 +104,7 @@ public final class Spoilage {
         for (Direction d : Direction.values()) {
             BlockState s = level.getBlockState(pos.relative(d));
             if (s.is(BlockTags.ICE) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.POWDER_SNOW)) return true;
+            if (s.getBlock() instanceof net.harshwinter.block.CoolerBlock && s.getValue(net.harshwinter.block.CoolerBlock.LIT)) return true;
         }
         return false;
     }

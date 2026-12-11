@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "content=empty": {
+      "model": "harshwinter:block/cooking_pot_empty"
+    },
+    "content=water": {
+      "model": "harshwinter:block/cooking_pot_water"
+    },
+    "content=cooking": {
+      "model": "harshwinter:block/cooking_pot_cooking"
+    },
+    "content=soup": {
+      "model": "harshwinter:block/cooking_pot_soup"
+    }
+  }
+}

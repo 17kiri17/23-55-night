@@ -33,6 +33,7 @@ public final class HeatSources {
     private static Map<Block, Source> sources() {
         if (sources == null) {
             Map<Block, Source> m = new IdentityHashMap<>();
+            m.put(ModBlocks.COOLER.get(), new Source(-14.0F, 6.0F, -110.0F));
             m.put(ModBlocks.GREAT_STOVE.get(), new Source(26.0F, 8.0F, HeaterBlock.GREAT_STOVE_POWER));
             m.put(ModBlocks.HEATER.get(), new Source(20.0F, 7.0F, HeaterBlock.HEATER_POWER));
             m.put(Blocks.CAMPFIRE, new Source(14.0F, 6.0F, 40.0F));
@@ -98,6 +99,7 @@ public final class HeatSources {
                     if (dist >= s.radius()) continue;
                     total += s.heat() * (float) (1.0 - dist / s.radius());
                     if (total >= MAX_TOTAL_HEAT) return MAX_TOTAL_HEAT;
+                    if (total <= -30.0F) return -30.0F;
                 }
             }
         }

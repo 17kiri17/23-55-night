@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:fur"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.first_fur"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.first_fur.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harshwinter:fur"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "harshwinter:root"
+}

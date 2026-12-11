@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:sled"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.sled"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.sled.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harshwinter:sled"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "harshwinter:first_fur"
+}

@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:raw_pelt"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.bear_hunter"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.bear_hunter.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "harshwinter:bear"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "harshwinter:first_fur"
+}

@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:herbal_tea"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.medicine"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.medicine.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "harshwinter:herbal_tea"
+        }
+      }
+    }
+  },
+  "parent": "harshwinter:boiled_water"
+}

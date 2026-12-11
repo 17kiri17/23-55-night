@@ -44,6 +44,7 @@ public final class ModModels {
         event.registerEntityRenderer(ModEntities.DEER.get(), DeerRenderer::new);
         event.registerEntityRenderer(ModEntities.BOAR.get(), BoarRenderer::new);
         event.registerEntityRenderer(ModEntities.SLED.get(), SledRenderer::new);
+        event.registerEntityRenderer(ModEntities.BEAR.get(), BearRenderer::new);
     }
 
     // ---------------------------------------------------------------- олень
@@ -149,6 +150,12 @@ public final class ModModels {
                         .texOffs(0, 60).addBox(-8.0F, -4.0F, -17.0F, 16, 2, 2)    // загиб спереди
                         .texOffs(36, 28).addBox(-7.0F, -12.0F, 11.0F, 14, 8, 2),  // спинка
                 PartPose.ZERO);
+        root.addOrReplaceChild("chest1", CubeListBuilder.create()
+                .texOffs(68, 0).addBox(-7.0F, -12.0F, 2.0F, 14, 8, 8), PartPose.ZERO);
+        root.addOrReplaceChild("chest2", CubeListBuilder.create()
+                .texOffs(68, 0).addBox(-7.0F, -12.0F, -8.0F, 14, 8, 8), PartPose.ZERO);
+        root.addOrReplaceChild("seat", CubeListBuilder.create()
+                .texOffs(68, 20).addBox(-7.0F, -5.0F, -12.0F, 14, 1, 12), PartPose.ZERO);
         return LayerDefinition.create(mesh, 128, 64);
     }
 
@@ -172,7 +179,11 @@ public final class ModModels {
                 pose.mulPose(Axis.XP.rotationDegrees(Mth.sin(hurt) * hurt * sled.getDamage() / 10.0F * sled.getHurtDir()));
             }
             pose.scale(-1.0F, -1.0F, 1.0F);
-            model.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEX)), light, OverlayTexture.NO_OVERLAY);
+            var vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEX));
+            model.getChild("sled").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
+            if (sled.chests() >= 1) model.getChild("chest1").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
+            if (sled.chests() >= 2) model.getChild("chest2").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
+            if (sled.hasFurSeat()) model.getChild("seat").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
             super.render(sled, yaw, partialTicks, pose, buffers, light);
         }
@@ -180,6 +191,29 @@ public final class ModModels {
         @Override
         public ResourceLocation getTextureLocation(Sled sled) {
             return TEX;
+        }
+    }
+
+    // ---------------------------------------------------------------- медведь (модель белого медведя, своя текстура)
+
+    public static class BearRenderer extends MobRenderer<net.harshwinter.entity.Bear,
+            net.minecraft.client.model.PolarBearModel<net.harshwinter.entity.Bear>> {
+        private static final ResourceLocation TEX = HarshWinter.id("textures/entity/bear.png");
+
+        public BearRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new net.minecraft.client.model.PolarBearModel<>(
+                    ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.POLAR_BEAR)), 0.9F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(net.harshwinter.entity.Bear entity) {
+            return TEX;
+        }
+
+        @Override
+        protected void scale(net.harshwinter.entity.Bear bear, PoseStack pose, float partialTicks) {
+            pose.scale(1.15F, 1.15F, 1.15F);
+            super.scale(bear, pose, partialTicks);
         }
     }
 

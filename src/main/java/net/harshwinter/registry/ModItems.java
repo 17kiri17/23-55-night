@@ -136,6 +136,23 @@ public final class ModItems {
             ITEMS.register("boar_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(
                     ModEntities.BOAR, 0x3D2B1F, 0xC8B89A, new Item.Properties()));
 
+    // ---- Котелок и рыбалка ----
+    public static final DeferredItem<SoupItem> VEGETABLE_SOUP = soup("vegetable_soup", 7, 0.7F);
+    public static final DeferredItem<SoupItem> MEAT_STEW = soup("meat_stew", 10, 0.9F);
+    public static final DeferredItem<SoupItem> FISH_SOUP = soup("fish_soup", 9, 0.8F);
+    public static final DeferredItem<SoupItem> PORRIDGE = soup("porridge", 7, 0.6F);
+
+    private static DeferredItem<SoupItem> soup(String name, int nutrition, float saturation) {
+        return ITEMS.register(name, () -> new SoupItem(new Item.Properties().stacksTo(4).food(
+                new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build())));
+    }
+
+    public static final DeferredItem<IcePickItem> ICE_PICK = ITEMS.register("ice_pick",
+            () -> new IcePickItem(new Item.Properties().durability(96)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> BEAR_SPAWN_EGG =
+            ITEMS.register("bear_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(
+                    ModEntities.BEAR, 0x5A3A22, 0x2A1A10, new Item.Properties()));
+
     // ---- Блоки ----
     public static final DeferredItem<BlockItem> HEATER = ITEMS.registerSimpleBlockItem("heater", ModBlocks.HEATER);
     public static final DeferredItem<BlockItem> GREAT_STOVE = ITEMS.registerSimpleBlockItem("great_stove", ModBlocks.GREAT_STOVE);
@@ -143,6 +160,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CHIMNEY = ITEMS.registerSimpleBlockItem("chimney", ModBlocks.CHIMNEY);
     public static final DeferredItem<BlockItem> CHOPPING_BLOCK = ITEMS.registerSimpleBlockItem("chopping_block", ModBlocks.CHOPPING_BLOCK);
     public static final DeferredItem<BlockItem> WOODPILE = ITEMS.registerSimpleBlockItem("woodpile", ModBlocks.WOODPILE);
+    public static final DeferredItem<BlockItem> COOLER = ITEMS.registerSimpleBlockItem("cooler", ModBlocks.COOLER);
+    public static final DeferredItem<BlockItem> COOKING_POT = ITEMS.registerSimpleBlockItem("cooking_pot", ModBlocks.COOKING_POT);
     public static final DeferredItem<BlockItem> OIL_LAMP = ITEMS.registerSimpleBlockItem("oil_lamp", ModBlocks.OIL_LAMP);
 
     private ModItems() {}

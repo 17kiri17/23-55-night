@@ -37,5 +37,15 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("oil_lamp", () -> BlockEntityType.Builder.of(net.harshwinter.block.OilLampBlockEntity::new,
                     ModBlocks.OIL_LAMP.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<net.harshwinter.block.CoolerBlockEntity>> COOLER =
+            BLOCK_ENTITIES.register("cooler", () -> BlockEntityType.Builder.of(net.harshwinter.block.CoolerBlockEntity::new,
+                    ModBlocks.COOLER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<net.harshwinter.block.CookingPotBlockEntity>> COOKING_POT =
+            BLOCK_ENTITIES.register("cooking_pot", () -> BlockEntityType.Builder.of(net.harshwinter.block.CookingPotBlockEntity::new,
+                    ModBlocks.COOKING_POT.get()).build(null));
+
     private ModBlockEntities() {}
 }

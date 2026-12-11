@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:snowball"
+    }
+  ],
+  "result": {
+    "id": "minecraft:written_book",
+    "count": 1,
+    "components": {
+      "minecraft:written_book_content": {
+        "title": "Журнал выживальщика",
+        "author": "Суровая зима",
+        "pages": [
+          "{\"translate\": \"journal.harshwinter.page1\"}",
+          "{\"translate\": \"journal.harshwinter.page2\"}",
+          "{\"translate\": \"journal.harshwinter.page3\"}",
+          "{\"translate\": \"journal.harshwinter.page4\"}",
+          "{\"translate\": \"journal.harshwinter.page5\"}",
+          "{\"translate\": \"journal.harshwinter.page6\"}",
+          "{\"translate\": \"journal.harshwinter.page7\"}",
+          "{\"translate\": \"journal.harshwinter.page8\"}",
+          "{\"translate\": \"journal.harshwinter.page9\"}",
+          "{\"translate\": \"journal.harshwinter.page10\"}",
+          "{\"translate\": \"journal.harshwinter.page11\"}",
+          "{\"translate\": \"journal.harshwinter.page12\"}"
+        ],
+        "resolved": true
+      }
+    }
+  }
+}

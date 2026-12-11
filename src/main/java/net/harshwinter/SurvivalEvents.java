@@ -58,7 +58,10 @@ public final class SurvivalEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer p && p.tickCount % 5 == 0) Hazards.tick(p);
+        if (event.getEntity() instanceof ServerPlayer p) {
+            if (p.tickCount % 5 == 0) Hazards.tick(p);
+            if (p.tickCount % 20 == 0) Avalanche.check(p);
+        }
     }
 
     @SubscribeEvent
@@ -67,11 +70,18 @@ public final class SurvivalEvents {
                 && level.getGameTime() % 40 == 0) {
             WinterWolves.tick(level);
         }
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+            if (level.getGameTime() % 5 == 0) WorldSeasons.tick(level);
+            if (level.getGameTime() % 200 == 0) Livestock.tick(level);
+        }
     }
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) Health.updateFrostbiteHealth(p);
+        if (event.getEntity() instanceof ServerPlayer p) {
+            Health.updateFrostbiteHealth(p);
+            Journal.giveOnFirstJoin(p);
+        }
     }
 
     // ================================================================ еда, вода, лекарства
@@ -83,6 +93,10 @@ public final class SurvivalEvents {
         Thirst.onConsumed(p, stack);
         if (stack.is(ModItems.HERBAL_TEA.get())) Health.cureCold(p);
         if (stack.is(Items.HONEY_BOTTLE)) Health.shortenCold(p, 0.5F);
+        if (stack.is(ModItems.VEGETABLE_SOUP.get()) || stack.is(ModItems.MEAT_STEW.get())
+                || stack.is(ModItems.FISH_SOUP.get()) || stack.is(ModItems.PORRIDGE.get())) {
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.WARMTH, 20 * 180, 0));
+        }
     }
 
     /** При сильной жажде здоровье само не восстанавливается. */
@@ -139,6 +153,13 @@ public final class SurvivalEvents {
         if (!(event.getTarget() instanceof Wolf wolf)) return;
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
+        // Shift + ПКМ по волку, привязанному к саням, — отвязать
+        if (player.isSecondaryUseActive() && wolf.getLeashHolder() instanceof net.harshwinter.entity.Sled) {
+            if (!event.getLevel().isClientSide) wolf.dropLeash(true, true);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            return;
+        }
         if (!wolf.isTame() || !wolf.isOwnedBy(player) || wolf.isBaby()) return;
 
         if (stack.is(ModItems.WOLF_COAT.get()) && wolf.getBodyArmorItem().isEmpty()) {
@@ -177,8 +198,11 @@ public final class SurvivalEvents {
         if (!(knife.getItem() instanceof KnifeItem)) return;
         var r = e.level().random;
         EntityType<?> t = e.getType();
-        int hides = 0, fat = 0;
-        if (e instanceof Deer) hides = 1 + r.nextInt(2);
+        int hides = 0, fat = 0, pelts = 0;
+        if (e instanceof net.harshwinter.entity.Bear) {
+            pelts = 2 + r.nextInt(2);
+            fat = 2 + r.nextInt(2);
+        } else if (e instanceof Deer) hides = 1 + r.nextInt(2);
         else if (e instanceof Boar) {
             hides = 1;
             fat = 1 + r.nextInt(2);
@@ -186,6 +210,10 @@ public final class SurvivalEvents {
         else if (t == EntityType.POLAR_BEAR) fat = 2 + r.nextInt(2);
         else if (t == EntityType.COW || t == EntityType.SHEEP) fat = r.nextInt(2);
         if (hides > 0) drop(event, e, new ItemStack(ModItems.RAW_HIDE.get(), hides));
+        if (pelts > 0) {
+            drop(event, e, new ItemStack(ModItems.RAW_PELT.get(), pelts));
+            knife.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        }
         if (fat > 0) drop(event, e, new ItemStack(ModItems.ANIMAL_FAT.get(), fat));
         if (hides > 0 && !(e instanceof Deer) && !(e instanceof Boar)) return;
         if (hides > 0) knife.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
@@ -193,6 +221,48 @@ public final class SurvivalEvents {
 
     private static void drop(LivingDropsEvent event, Entity e, ItemStack stack) {
         event.getDrops().add(new ItemEntity(e.level(), e.getX(), e.getY(), e.getZ(), stack));
+    }
+
+    // ================================================================ скот, рыбалка, лавины
+
+    @SubscribeEvent
+    public static void onBreed(net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent event) {
+        if (event.getParentA() instanceof net.minecraft.world.entity.animal.Animal a && Livestock.isLivestock(a)
+                && !Livestock.canBreed(a.level(), a)) {
+            event.setCanceled(true);
+            if (event.getCausedByPlayer() != null) {
+                event.getCausedByPlayer().displayClientMessage(Component.translatable("message.harshwinter.too_cold_to_breed")
+                        .withStyle(ChatFormatting.AQUA), true);
+            }
+        }
+    }
+
+    /** Подлёдная рыбалка: в лунке (вода во льду) часто двойной улов. */
+    @SubscribeEvent
+    public static void onFished(net.neoforged.neoforge.event.entity.player.ItemFishedEvent event) {
+        var hook = event.getHookEntity();
+        Level level = hook.level();
+        BlockPos pos = hook.blockPosition();
+        int ice = 0;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (level.getBlockState(pos.relative(d)).is(net.minecraft.tags.BlockTags.ICE)) ice++;
+        }
+        if (ice < 3 || level.random.nextFloat() > 0.5F) return;
+        Player p = event.getEntity();
+        ItemStack fish = new ItemStack(level.random.nextInt(3) == 0 ? Items.SALMON : Items.COD);
+        ItemEntity it = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), fish);
+        double dx = p.getX() - hook.getX(), dy = p.getY() - hook.getY(), dz = p.getZ() - hook.getZ();
+        it.setDeltaMovement(dx * 0.1, dy * 0.1 + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08, dz * 0.1);
+        level.addFreshEntity(it);
+        p.displayClientMessage(Component.translatable("message.harshwinter.ice_fishing").withStyle(ChatFormatting.AQUA), true);
+    }
+
+    @SubscribeEvent
+    public static void onExplosion(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+            var c = event.getExplosion().center();
+            if (c.y >= 90) Avalanche.trigger(level, BlockPos.containing(c), c);
+        }
     }
 
     // ================================================================ шина мода
@@ -203,11 +273,14 @@ public final class SurvivalEvents {
         public static void attributes(EntityAttributeCreationEvent event) {
             event.put(ModEntities.DEER.get(), Deer.createAttributes().build());
             event.put(ModEntities.BOAR.get(), Boar.createAttributes().build());
+            event.put(ModEntities.BEAR.get(), net.harshwinter.entity.Bear.createAttributes().build());
         }
 
         @SubscribeEvent
         public static void spawns(RegisterSpawnPlacementsEvent event) {
             event.register(ModEntities.DEER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            event.register(ModEntities.BEAR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             event.register(ModEntities.BOAR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);

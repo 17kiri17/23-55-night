@@ -30,3 +30,8 @@ jobs:
         with:
           name: harshwinter-mod
           path: build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Автотесты на сервере Minecraft
+        run: ./gradlew runGameTestServer --no-daemon
+

@@ -60,6 +60,14 @@ public final class ModBlocks {
                     .mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.LANTERN).noOcclusion()
                     .lightLevel(state -> state.getValue(net.harshwinter.block.OilLampBlock.LIT) ? 15 : 0)));
 
+    public static final DeferredBlock<net.harshwinter.block.CoolerBlock> COOLER = BLOCKS.register("cooler",
+            () -> new net.harshwinter.block.CoolerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.ICE).strength(2.5F).sound(SoundType.WOOD)));
+
+    public static final DeferredBlock<net.harshwinter.block.CookingPotBlock> COOKING_POT = BLOCKS.register("cooking_pot",
+            () -> new net.harshwinter.block.CookingPotBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
+
     /** Прогоревший факел (стоячий и настенный). Зажечь снова — огнивом или горящим факелом. */
     public static final DeferredBlock<TorchBlock> BURNT_TORCH = BLOCKS.register("burnt_torch",
             () -> new TorchBlock(ParticleTypes.SMOKE, BlockBehaviour.Properties.ofFullCopy(Blocks.TORCH)

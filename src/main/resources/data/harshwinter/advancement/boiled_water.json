@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:boiled_water"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.boiled_water"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.boiled_water.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harshwinter:boiled_water"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "harshwinter:root"
+}

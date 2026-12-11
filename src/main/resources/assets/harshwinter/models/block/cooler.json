@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "harshwinter:block/cooler_top",
+    "front": "harshwinter:block/cooler_front",
+    "side": "harshwinter:block/cooler_side"
+  }
+}

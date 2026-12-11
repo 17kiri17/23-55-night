@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "harshwinter:ice_pick"
+    },
+    "title": {
+      "translate": "advancement.harshwinter.ice_fishing"
+    },
+    "description": {
+      "translate": "advancement.harshwinter.ice_fishing.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "harshwinter:ice_pick"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "harshwinter:soup"
+}

@@ -36,6 +36,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class TemperatureLogic {
     public static final float NORMAL_BODY_TEMP = 36.6F;
     public static final float MIN_BODY_TEMP = 27.0F;
+    public static final float MAX_BODY_TEMP = 41.0F;
+    /** Насколько выше комфортной начинается жара (12 + 16 = 28 °C). */
+    public static final float HOT_MARGIN = 16.0F;
+    public static final float HOT = 37.5F;
+    public static final float HEATSTROKE = 38.5F;
+    public static final float CRITICAL_HEAT = 39.5F;
 
     /** Пороги переохлаждения. */
     public static final float CHILLED = 35.0F;   // озноб: только иней по краям экрана и сообщение
@@ -63,10 +69,21 @@ public final class TemperatureLogic {
         if (level.dimension() == Level.END) return -18.0F + offset;
         Biome biome = level.getBiome(pos).value();
         // Ванильная «температура» биома: заснеженные ≈ 0, равнины 0.8, пустыня 2.0.
-        float t = biome.getBaseTemperature() * 25.0F - 12.0F + offset;
-        t += Seasons.temperatureOffset(level);
+        float t = biome.getBaseTemperature() * 20.0F - 10.0F + offset;
+        // Чем жарче биом летом, тем сильнее разброс между летом и зимой (резко-континентальный климат)
+        t += Seasons.temperatureOffset(level) * seasonalAmplitude(biome);
         if (pos.getY() > 80) t -= (pos.getY() - 80) / 12.0F;
         return t;
+    }
+
+    /** 0.5 (мягкий климат: снега, океан) … 1.6 (пустыня: жаркое лето и лютая зима). */
+    public static float seasonalAmplitude(Biome biome) {
+        return Mth.clamp(0.5F + biome.getBaseTemperature() * 0.55F, 0.5F, 1.6F);
+    }
+
+    /** Сухой биом (пустыня, бесплодные земли): днём палит солнце, ночью очень холодно. */
+    public static boolean isDry(Biome biome) {
+        return biome.getModifiedClimateSettings().downfall() < 0.15F;
     }
 
     /**
@@ -81,10 +98,12 @@ public final class TemperatureLogic {
         boolean exposed = level.canSeeSky(head);
         float exposure = 0.0F; // всё, что зависит от неба и ветра
 
+        boolean dry = isDry(biome);
         if (!level.isDay()) {
-            exposure -= exposed ? 10.0F : 3.0F; // ночью холоднее, особенно под открытым небом
+            // ночью холоднее, особенно под открытым небом; в пустыне ночью мороз
+            exposure -= (exposed ? 10.0F : 3.0F) * (dry ? 2.5F : 1.0F);
         } else if (exposed && !level.isRaining()) {
-            t += 3.0F; // солнце пригревает
+            t += dry ? 8.0F : 3.0F; // солнце пригревает, в пустыне — палит
         }
         if (exposed && level.isRaining()) {
             exposure -= biome.coldEnoughToSnow(head) ? 3.0F : 4.0F;
@@ -140,6 +159,7 @@ public final class TemperatureLogic {
 
         float feels = ambient + armor + heat + drinks + bottle + wet;
         if (player.hasEffect(ModEffects.COMMON_COLD)) feels -= 2.0F; // при простуде знобит
+        if (player.getVehicle() instanceof net.harshwinter.entity.Sled sled && sled.hasFurSeat()) feels += 8.0F;
         float body = player.getData(ModAttachments.BODY_TEMP);
         return new Snapshot(ambient, feels, body, shelter, room, armor, heat, drinks, bottle);
     }
@@ -154,6 +174,13 @@ public final class TemperatureLogic {
             body = NORMAL_BODY_TEMP;
         } else {
             float comfort = Config.COMFORT_TEMPERATURE.get().floatValue();
+            float hot = comfort + HOT_MARGIN;
+            if (s.feelsLike() > hot) {
+                // жара: тело перегревается (тёплая одежда в жару только мешает)
+                body += Math.min((s.feelsLike() - hot) * 0.004F, 0.2F);
+            } else if (body > NORMAL_BODY_TEMP) {
+                body = Math.max(NORMAL_BODY_TEMP, body - 0.1F - (hot - s.feelsLike()) * 0.005F);
+            }
             if (s.feelsLike() < comfort) {
                 float rate = (comfort - s.feelsLike()) * 0.002F * Config.COLD_SPEED.get().floatValue();
                 body -= Math.min(rate, 0.25F);
@@ -163,7 +190,7 @@ public final class TemperatureLogic {
                 body += Math.min(rate, 0.6F) * Config.WARM_SPEED.get().floatValue() * sick;
                 body = Math.min(body, NORMAL_BODY_TEMP);
             }
-            body = Mth.clamp(body, MIN_BODY_TEMP, NORMAL_BODY_TEMP);
+            body = Mth.clamp(body, MIN_BODY_TEMP, MAX_BODY_TEMP);
             tickHotBottle(player);
             applyEffects(player, body, prev);
         }
@@ -201,6 +228,20 @@ public final class TemperatureLogic {
     private static final java.util.Map<java.util.UUID, Integer> SMOKE = new java.util.HashMap<>();
 
     private static void applyEffects(ServerPlayer player, float body, float prev) {
+        // --- перегрев
+        if (body > HEATSTROKE) {
+            add(player, MobEffects.MOVEMENT_SLOWDOWN, 0);
+            add(player, MobEffects.WEAKNESS, 0);
+            if (player.tickCount % 200 == 0) {
+                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false, true));
+            }
+            if (body > CRITICAL_HEAT && Config.FREEZE_DAMAGE.get() && player.tickCount % 40 < 20) {
+                player.hurt(player.damageSources().hotFloor(), 1.0F);
+            }
+        }
+        if (prev <= HOT && body > HOT) message(player, "message.harshwinter.hot", ChatFormatting.GOLD);
+        else if (prev <= HEATSTROKE && body > HEATSTROKE) message(player, "message.harshwinter.heatstroke", ChatFormatting.RED);
+
         if (body < COLD) {
             add(player, MobEffects.MOVEMENT_SLOWDOWN, body < FREEZING ? 1 : 0);
             add(player, MobEffects.DIG_SLOWDOWN, body < FREEZING ? 1 : 0);

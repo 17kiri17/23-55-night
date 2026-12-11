@@ -17,6 +17,10 @@
     "minecraft:glow_berries",
     "minecraft:mushroom_stew",
     "minecraft:rabbit_stew",
-    "minecraft:beetroot_soup"
+    "minecraft:beetroot_soup",
+    "harshwinter:vegetable_soup",
+    "harshwinter:meat_stew",
+    "harshwinter:fish_soup",
+    "harshwinter:porridge"
   ]
 }
