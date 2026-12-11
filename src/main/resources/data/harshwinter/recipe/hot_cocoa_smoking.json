@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "harshwinter:cold_cocoa"
+  },
+  "result": {
+    "id": "harshwinter:hot_cocoa"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

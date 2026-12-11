@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bricks",
+    "minecraft:brick_stairs",
+    "minecraft:brick_slab",
+    "minecraft:mud_bricks",
+    "minecraft:nether_bricks",
+    "#minecraft:terracotta"
+  ]
+}

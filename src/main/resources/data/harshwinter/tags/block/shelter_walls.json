@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:doors",
+    "#minecraft:trapdoors",
+    "#minecraft:slabs",
+    "#minecraft:stairs",
+    "minecraft:glass_pane",
+    {
+      "id": "#c:glass_panes",
+      "required": false
+    }
+  ]
+}

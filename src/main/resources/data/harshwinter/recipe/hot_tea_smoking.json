@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "harshwinter:cold_tea"
+  },
+  "result": {
+    "id": "harshwinter:hot_tea"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

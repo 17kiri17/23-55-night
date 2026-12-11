@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "harshwinter"
+version = "1.0.0"
+displayName = "Суровая зима (Harsh Winter)"
+authors = "Кирилл"
+description = '''
+Механика температуры тела, тёплая одежда, укрытия, источники тепла,
+горячие напитки, грелка, печка-обогреватель и снежные бури, которые засыпают мир снегом.
+'''
+
+[[dependencies.harshwinter]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.harshwinter]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"

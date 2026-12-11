@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FFF",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "item": "harshwinter:fur"
+    }
+  },
+  "result": {
+    "id": "harshwinter:fur_hood",
+    "count": 1
+  }
+}
