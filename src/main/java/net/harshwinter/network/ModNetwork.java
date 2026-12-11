@@ -37,12 +37,6 @@ public final class ModNetwork {
                     }
                 }));
 
-        registrar.playToClient(DisasterPayload.TYPE, DisasterPayload.STREAM_CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() -> {
-                    net.harshwinter.disaster.Disasters.clientType = net.harshwinter.disaster.Disasters.Type.byId(payload.kind());
-                    net.harshwinter.disaster.Disasters.clientIntensity = payload.intensity();
-                }));
-
         registrar.playToClient(BlizzardPayload.TYPE, BlizzardPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     BlizzardManager.clientIntensity = payload.intensity();

@@ -2,19 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SSS",
-    "SHS",
-    "BBB"
+    "BCB",
+    "IHI",
+    "BPB"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:stone_bricks"
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "C": {
+      "item": "harshwinter:chimney"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
     },
     "H": {
       "item": "harshwinter:heater"
     },
-    "B": {
-      "item": "minecraft:bricks"
+    "P": {
+      "item": "minecraft:blast_furnace"
     }
   },
   "result": {

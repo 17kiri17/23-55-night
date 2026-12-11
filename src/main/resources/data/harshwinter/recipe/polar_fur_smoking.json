@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "misc",
+  "ingredient": {
+    "item": "harshwinter:raw_polar_pelt"
+  },
+  "result": {
+    "id": "harshwinter:polar_fur"
+  },
+  "experience": 0.2,
+  "cookingtime": 800
+}

@@ -101,6 +101,12 @@ public final class Structure {
         return fell;
     }
 
+    /** Проверить постройку, в которую входит этот блок (например, только что поставленный). */
+    public static int checkAt(ServerLevel level, BlockPos pos) {
+        Data d = data(level);
+        return d.placed.contains(pos.asLong()) ? checkComponent(level, d, pos) : 0;
+    }
+
     private static int checkComponent(ServerLevel level, Data d, BlockPos seed) {
         // 1) связная группа поставленных игроком блоков
         LongOpenHashSet comp = new LongOpenHashSet();
@@ -129,17 +135,26 @@ public final class Structure {
         // 2) расстояние до опоры: стоять на земле — 0, вверх по столбу — без штрафа, вбок и вниз — +1
         Long2IntOpenHashMap dist = new Long2IntOpenHashMap();
         dist.defaultReturnValue(Integer.MAX_VALUE);
-        LongArrayList frontier = new LongArrayList();
+        // Опора: стоит на земле/природном блоке — 0; прилегает сбоку или сверху к природному блоку — 1
+        java.util.ArrayDeque<Long> dq = new java.util.ArrayDeque<>();
+        LongArrayList side = new LongArrayList();
         for (long l : comp) {
             BlockPos p = BlockPos.of(l);
             if (solidGround(level, p.below(), comp)) {
                 dist.put(l, 0);
-                frontier.add(l);
+                dq.add(l);
+            } else {
+                for (Direction dir : Direction.values()) {
+                    if (dir == Direction.DOWN) continue;
+                    if (solidGround(level, p.relative(dir), comp)) {
+                        dist.put(l, 1);
+                        side.add(l);
+                        break;
+                    }
+                }
             }
         }
-        // 0-1 BFS через двустороннюю очередь
-        java.util.ArrayDeque<Long> dq = new java.util.ArrayDeque<>();
-        for (long l : frontier) dq.add(l);
+        for (long l : side) dq.addLast(l);
         while (!dq.isEmpty()) {
             long cur = dq.pollFirst();
             int dc = dist.get(cur);

@@ -1,6 +1,5 @@
 package net.harshwinter;
 
-import net.harshwinter.disaster.Disasters;
 import net.harshwinter.disaster.Structure;
 import net.harshwinter.registry.ModItems;
 import net.harshwinter.survival.Clothing;
@@ -38,18 +37,18 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** События для бедствий, прочности построек, одежды, питья из воды и оружия. */
+/** События для прочности построек, одежды, питья из воды и оружия. */
 @EventBusSubscriber(modid = HarshWinter.MODID)
 public final class WorldEvents {
 
     @SubscribeEvent
-    public static void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) Disasters.tick(level);
-    }
-
-    @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) Disasters.syncTo(p);
+        if (event.getEntity() instanceof ServerPlayer p) {
+            // все рецепты мода сразу видны в книге рецептов
+            var ours = p.server.getRecipeManager().getRecipes().stream()
+                    .filter(r -> r.id().getNamespace().equals(HarshWinter.MODID)).toList();
+            p.awardRecipes(ours);
+        }
     }
 
     // ---------------------------------------------------------------- постройки
@@ -59,7 +58,23 @@ public final class WorldEvents {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Player)) return;
         if (!Config.STRUCTURAL_COLLAPSE.get()) return;
         BlockPos pos = event.getPos();
-        if (Structure.isBuildingBlock(level, pos, event.getPlacedBlock())) Structure.track(level, pos.immutable());
+        if (Structure.isBuildingBlock(level, pos, event.getPlacedBlock())) {
+            BlockPos at = pos.immutable();
+            Structure.track(level, at);
+            // поставленный «в воздух» блок без опоры сразу падает
+            level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> Structure.checkAt(level, at)));
+        }
+    }
+
+    /** Упавший блок приземлился — он снова часть постройки и тоже может упасть, если убрать опору. */
+    @SubscribeEvent
+    public static void onEntityLeave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.item.FallingBlockEntity fb)
+                || !(event.getLevel() instanceof ServerLevel level) || !Config.STRUCTURAL_COLLAPSE.get()) return;
+        BlockPos pos = fb.blockPosition();
+        if (!level.isLoaded(pos)) return;
+        BlockState s = level.getBlockState(pos);
+        if (s.is(fb.getBlockState().getBlock()) && Structure.isBuildingBlock(level, pos, s)) Structure.track(level, pos.immutable());
     }
 
     @SubscribeEvent
@@ -130,37 +145,6 @@ public final class WorldEvents {
                 || event.getEntity() instanceof net.harshwinter.entity.Boar || t == EntityType.HOGLIN
                 || t == EntityType.WOLF || t == EntityType.RAVAGER;
         if (beast) event.setAmount(event.getAmount() * 1.5F);
-    }
-
-    // ---------------------------------------------------------------- команды
-
-    @SubscribeEvent
-    public static void onCommands(RegisterCommandsEvent event) {
-        LiteralArgumentBuilder<CommandSourceStack> d = Commands.literal("disaster");
-        for (Disasters.Type t : Disasters.Type.values()) {
-            if (t == Disasters.Type.NONE) continue;
-            d.then(Commands.literal(t.key)
-                    .executes(ctx -> startDisaster(ctx.getSource(), t, 2))
-                    .then(Commands.argument("power", IntegerArgumentType.integer(1, 3))
-                            .executes(ctx -> startDisaster(ctx.getSource(), t, IntegerArgumentType.getInteger(ctx, "power")))));
-        }
-        d.then(Commands.literal("stop").executes(ctx -> {
-            Disasters.stop(ctx.getSource().getServer().overworld());
-            return 1;
-        }));
-        event.getDispatcher().register(Commands.literal("harshwinter").requires(s -> s.hasPermission(2)).then(d));
-    }
-
-    private static int startDisaster(CommandSourceStack src, Disasters.Type t, int power) {
-        int seconds = switch (t) {
-            case THUNDERSTORM -> 120;
-            case HURRICANE -> 60;
-            case EARTHQUAKE -> 15 + power * 8;
-            default -> 40;
-        };
-        Disasters.start(src.getServer().overworld(), t, power, seconds);
-        src.sendSuccess(() -> Component.translatable("disaster.harshwinter.command", Component.translatable("disaster.harshwinter.name." + t.key), power), true);
-        return 1;
     }
 
     private WorldEvents() {}

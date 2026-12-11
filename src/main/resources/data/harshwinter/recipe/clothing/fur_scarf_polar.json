@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FSF"
+  ],
+  "key": {
+    "F": {
+      "item": "harshwinter:polar_fur"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "harshwinter:fur_scarf",
+    "count": 1,
+    "components": {
+      "harshwinter:cloth_material": "polar"
+    }
+  }
+}

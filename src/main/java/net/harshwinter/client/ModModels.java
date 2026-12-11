@@ -182,7 +182,6 @@ public final class ModModels {
             var vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEX));
             model.getChild("sled").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
             if (sled.chests() >= 1) model.getChild("chest1").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
-            if (sled.chests() >= 2) model.getChild("chest2").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
             if (sled.hasFurSeat()) model.getChild("seat").render(pose, vc, light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
             super.render(sled, yaw, partialTicks, pose, buffers, light);

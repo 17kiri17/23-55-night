@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.harshwinter.HarshWinter;
-import net.harshwinter.disaster.Disasters;
 import net.harshwinter.network.DrinkPayload;
 import net.harshwinter.network.OpenClothingPayload;
 import net.harshwinter.registry.ModDataComponents;
@@ -95,7 +94,6 @@ public final class ClientExtras {
             while (CLOTHING_KEY.consumeClick()) {
                 if (mc.screen == null) PacketDistributor.sendToServer(new OpenClothingPayload());
             }
-            disasterEffects(mc);
         }
 
         /** ПКМ пустой рукой в воздух: если смотришь на воду — попить. */
@@ -110,54 +108,7 @@ public final class ClientExtras {
             }
         }
 
-        /** Землетрясение трясёт камеру. */
-        @SubscribeEvent
-        public static void shake(ViewportEvent.ComputeCameraAngles event) {
-            if (Disasters.clientType != Disasters.Type.EARTHQUAKE || Disasters.clientIntensity <= 0.01F) return;
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null) return;
-            double t = mc.player.tickCount + event.getPartialTick();
-            float k = Disasters.clientIntensity * 2.0F;
-            event.setPitch(event.getPitch() + (float) (Math.sin(t * 2.9) + Math.sin(t * 5.3)) * 0.6F * k);
-            event.setYaw(event.getYaw() + (float) Math.sin(t * 4.1) * 0.5F * k);
-            event.setRoll(event.getRoll() + (float) Math.sin(t * 3.7) * 0.8F * k);
-        }
-
-        @SubscribeEvent
-        public static void fog(ViewportEvent.ComputeFogColor event) {
-            if (Disasters.clientType != Disasters.Type.HURRICANE || Disasters.clientIntensity <= 0.01F) return;
-            float k = Disasters.clientIntensity * 0.6F;
-            event.setRed(Mth.lerp(k, event.getRed(), 0.55F));
-            event.setGreen(Mth.lerp(k, event.getGreen(), 0.5F));
-            event.setBlue(Mth.lerp(k, event.getBlue(), 0.42F));
-        }
-
         private GameBus() {}
-    }
-
-    private static void disasterEffects(Minecraft mc) {
-        if (mc.level == null || mc.isPaused() || Disasters.clientIntensity <= 0.01F) return;
-        Player p = mc.player;
-        Level level = mc.level;
-        if (Disasters.clientType == Disasters.Type.HURRICANE) {
-            Vec3 wind = Disasters.windDirection(level);
-            boolean outside = level.canSeeSky(p.blockPosition().above());
-            if (outside && !p.isCreative() && !p.isSpectator() && !p.isPassenger()) {
-                p.setDeltaMovement(p.getDeltaMovement().add(wind.scale(0.02 * Disasters.clientIntensity)));
-            }
-            for (int i = 0; i < 20 * Disasters.clientIntensity; i++) {
-                double x = p.getX() + (level.random.nextDouble() - 0.5) * 30;
-                double y = p.getY() + level.random.nextDouble() * 10 - 2;
-                double z = p.getZ() + (level.random.nextDouble() - 0.5) * 30;
-                level.addParticle(level.random.nextBoolean() ? ParticleTypes.CLOUD : ParticleTypes.WHITE_ASH,
-                        x, y, z, wind.x * 1.2, 0.02, wind.z * 1.2);
-            }
-        } else if (Disasters.clientType == Disasters.Type.EARTHQUAKE && level.random.nextInt(3) == 0) {
-            for (int i = 0; i < 6; i++) {
-                level.addParticle(ParticleTypes.POOF, p.getX() + (level.random.nextDouble() - 0.5) * 16, p.getY() + 0.1,
-                        p.getZ() + (level.random.nextDouble() - 0.5) * 16, 0, 0.02, 0);
-            }
-        }
     }
 
     // ================================================================ окно одежды

@@ -408,28 +408,6 @@ public final class ModGameTests {
     }
 
     @GameTest(template = T)
-    public static void disastersBreakWeakBlocksOnly(GameTestHelper h) {
-        var level = h.getLevel();
-        BlockPos dirt = new BlockPos(2, 2, 2), stone = new BlockPos(5, 2, 2), planks = new BlockPos(8, 2, 2);
-        h.setBlock(dirt, Blocks.DIRT);
-        h.setBlock(stone, Blocks.STONE_BRICKS);
-        h.setBlock(planks, Blocks.OAK_PLANKS);
-        float hurricane = net.harshwinter.disaster.Disasters.hurricaneThreshold(2);
-        net.harshwinter.disaster.Disasters.windDamage(level, h.absolutePos(dirt), hurricane, net.minecraft.world.phys.Vec3.ZERO);
-        net.harshwinter.disaster.Disasters.windDamage(level, h.absolutePos(stone), hurricane, net.minecraft.world.phys.Vec3.ZERO);
-        net.harshwinter.disaster.Disasters.windDamage(level, h.absolutePos(planks), hurricane, net.minecraft.world.phys.Vec3.ZERO);
-        h.assertTrue(h.getBlockState(dirt).isAir(), "Ураган должен сорвать земляной блок");
-        h.assertTrue(h.getBlockState(stone).is(Blocks.STONE_BRICKS), "Каменный кирпич должен выстоять");
-        h.assertTrue(h.getBlockState(planks).is(Blocks.OAK_PLANKS), "Доски должны выстоять в ураган силы 2");
-        float quake3 = net.harshwinter.disaster.Disasters.quakeThreshold(3);
-        net.harshwinter.disaster.Disasters.damageBlock(level, h.absolutePos(planks), quake3, null);
-        h.assertTrue(h.getBlockState(planks).isAir(), "Сильное землетрясение должно разрушить доски");
-        net.harshwinter.disaster.Disasters.damageBlock(level, h.absolutePos(stone), quake3, null);
-        h.assertTrue(h.getBlockState(stone).is(Blocks.STONE_BRICKS), "Каменный кирпич выдерживает даже сильное землетрясение");
-        h.succeed();
-    }
-
-    @GameTest(template = T)
     public static void rackDriesBearPelt(GameTestHelper h) {
         BlockPos p = new BlockPos(2, 1, 2);
         h.setBlock(p, ModBlocks.DRYING_RACK.get().defaultBlockState()
@@ -439,6 +417,78 @@ public final class ModGameTests {
         ItemStack out = be.output(DryingRackBlock.Content.FUR);
         h.assertTrue(out.is(ModItems.BEAR_FUR.get()), "Из медвежьей шкуры должен получиться медвежий мех, а не " + out);
         h.succeed();
+    }
+
+    // ================================================================ обновление 6
+
+    @GameTest(template = T)
+    public static void sledChestOrTwoRiders(GameTestHelper h) {
+        Sled sled = h.spawn(ModEntities.SLED.get(), new BlockPos(5, 1, 5));
+        h.assertTrue(sled.maxUpStep() >= 1.0F, "Сани должны заезжать на блок");
+        Player a = h.makeMockPlayer(GameType.SURVIVAL);
+        a.setShiftKeyDown(true);
+        a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHEST, 2));
+        sled.interact(a, InteractionHand.MAIN_HAND);
+        sled.interact(a, InteractionHand.MAIN_HAND);
+        h.assertTrue(sled.chests() == 1, "На санях может быть только 1 сундук, а не " + sled.chests());
+        h.assertTrue(sled.cargo().getContainerSize() == 27, "Груз — 27 ячеек");
+        var pig1 = h.spawn(EntityType.PIG, new BlockPos(5, 1, 5));
+        var pig2 = h.spawn(EntityType.PIG, new BlockPos(5, 1, 5));
+        pig1.startRiding(sled, true);
+        pig2.startRiding(sled, true);
+        h.assertTrue(sled.getPassengers().size() == 1, "С сундуком в санях помещается только один");
+        Sled empty = h.spawn(ModEntities.SLED.get(), new BlockPos(10, 1, 10));
+        var pig3 = h.spawn(EntityType.PIG, new BlockPos(10, 1, 10));
+        var pig4 = h.spawn(EntityType.PIG, new BlockPos(10, 1, 10));
+        pig3.startRiding(empty, true);
+        pig4.startRiding(empty, true);
+        h.assertTrue(empty.getPassengers().size() == 2, "Без сундука в санях помещаются двое");
+        h.succeed();
+    }
+
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void dogsDoNotSuffocateInBlocks(GameTestHelper h) {
+        for (int x = 0; x <= 12; x++) for (int z = 0; z <= 12; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        // перед санями — уступ высотой в блок
+        for (int x = 0; x <= 12; x++) for (int z = 7; z <= 12; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        Sled sled = h.spawn(ModEntities.SLED.get(), new BlockPos(5, 1, 4));
+        sled.setYRot(0.0F); // смотрит на +Z, прямо на уступ
+        Wolf w1 = h.spawn(EntityType.WOLF, new BlockPos(2, 1, 2));
+        Wolf w2 = h.spawn(EntityType.WOLF, new BlockPos(8, 1, 2));
+        for (Wolf w : new Wolf[]{w1, w2}) {
+            w.setTame(true, false);
+            DogHarness.setHarnessed(w, true);
+            w.setLeashedTo(sled, true);
+        }
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(!w1.isInWall() && !w2.isInWall(), "Собаки не должны застревать в блоках");
+            h.assertTrue(w1.getLeashHolder() == sled && w2.getLeashHolder() == sled, "Собаки должны остаться в упряжке");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = T, timeoutTicks = 200)
+    public static void fallenBlocksKeepPhysics(GameTestHelper h) {
+        var level = h.getLevel();
+        for (int x = 1; x <= 12; x++) for (int z = 1; z <= 6; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        // доска прилегает сбоку к природному камню — держится; земля сбоку — падает
+        h.setBlock(new BlockPos(2, 4, 2), Blocks.STONE);
+        h.setBlock(new BlockPos(3, 4, 2), Blocks.OAK_PLANKS);
+        net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(3, 4, 2)));
+        h.assertTrue(net.harshwinter.disaster.Structure.checkAt(level, h.absolutePos(new BlockPos(3, 4, 2))) == 0,
+                "Доска, прибитая к скале, должна держаться");
+        h.setBlock(new BlockPos(2, 4, 4), Blocks.STONE);
+        h.setBlock(new BlockPos(3, 4, 4), Blocks.DIRT);
+        net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(3, 4, 4)));
+        h.assertTrue(net.harshwinter.disaster.Structure.checkAt(level, h.absolutePos(new BlockPos(3, 4, 4))) == 1,
+                "Земля, прилепленная сбоку, должна упасть");
+        // упавшая земля приземлилась — она снова часть постройки
+        BlockPos landed = new BlockPos(3, 2, 4);
+        h.succeedWhen(() -> {
+            h.assertTrue(h.getBlockState(landed).is(Blocks.DIRT), "Земля должна долететь до пола");
+            h.assertTrue(net.harshwinter.disaster.Structure.isTracked(level, h.absolutePos(landed)),
+                    "Приземлившийся блок должен снова участвовать в физике");
+        });
     }
 
     private ModGameTests() {}

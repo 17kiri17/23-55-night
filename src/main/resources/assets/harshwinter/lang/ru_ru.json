@@ -279,15 +279,5 @@
   "entity.harshwinter.spear": "Копьё",
   "entity.harshwinter.pebble": "Камешек",
   "entity.harshwinter.bola": "Бола",
-  "disaster.harshwinter.start.thunderstorm": "⚡ Надвигается сильная гроза (сила %s)! Молнии бьют в высокие места.",
-  "disaster.harshwinter.start.hurricane": "🌀 УРАГАН (сила %s)! Ветер срывает слабые блоки. Укройся в каменном доме!",
-  "disaster.harshwinter.start.earthquake": "ЗЕМЛЕТРЯСЕНИЕ (сила %s)! Непрочные постройки рушатся!",
-  "disaster.harshwinter.start.tsunami": "🌊 ЦУНАМИ! Волна идёт на берег — беги выше!",
-  "disaster.harshwinter.tsunami_warning": "Море странно отступает от берега... Уходи от воды на возвышенность!",
-  "disaster.harshwinter.end": "Стихия утихает.",
-  "disaster.harshwinter.command": "Запущено бедствие: %s (сила %s)",
-  "disaster.harshwinter.name.thunderstorm": "гроза",
-  "disaster.harshwinter.name.hurricane": "ураган",
-  "disaster.harshwinter.name.earthquake": "землетрясение",
-  "disaster.harshwinter.name.tsunami": "цунами"
+  "message.harshwinter.sled_full": "Сундук на месте второго седока. Сначала пусть второй слезет."
 }

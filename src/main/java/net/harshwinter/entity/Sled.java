@@ -49,9 +49,11 @@ public class Sled extends Boat {
     private static final EntityDataAccessor<Integer> CHESTS = SynchedEntityData.defineId(Sled.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FUR_SEAT = SynchedEntityData.defineId(Sled.class, EntityDataSerializers.BOOLEAN);
     public static final int MAX_DOGS = 6;
-    public static final int MAX_CHESTS = 2;
+    public static final int MAX_CHESTS = 1;
 
-    private final SimpleContainer cargo = new SimpleContainer(27 * MAX_CHESTS);
+    private final SimpleContainer cargo = new SimpleContainer(27);
+    /** Вещи, которые не влезли при загрузке старых саней (раньше было 2 сундука). */
+    private final java.util.List<ItemStack> overflow = new java.util.ArrayList<>();
 
     public Sled(EntityType<? extends Boat> type, Level level) {
         super(type, level);
@@ -120,6 +122,12 @@ public class Sled extends Boat {
 
         if (player.isSecondaryUseActive()) {
             if (stack.is(Items.CHEST) && chests() < MAX_CHESTS) {
+                if (getPassengers().size() >= 2) {
+                    // сундук ставится на место второго седока
+                    if (!level.isClientSide) player.displayClientMessage(Component.translatable("message.harshwinter.sled_full")
+                            .withStyle(ChatFormatting.YELLOW), true);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
                 if (!level.isClientSide) {
                     entityData.set(CHESTS, chests() + 1);
                     if (!player.hasInfiniteMaterials()) stack.shrink(1);
@@ -146,10 +154,8 @@ public class Sled extends Boat {
     public void openCargo(Player player) {
         int rows = chests() * 3;
         // показываем только ту часть груза, на которую есть сундуки
-        SimpleContainer view = chests() >= 2 ? cargo : new SliceContainer(cargo, 27);
-        player.openMenu(new SimpleMenuProvider((id, inv, p) -> rows >= 6
-                ? ChestMenu.sixRows(id, inv, view)
-                : ChestMenu.threeRows(id, inv, view),
+        SimpleContainer view = cargo;
+        player.openMenu(new SimpleMenuProvider((id, inv, p) -> ChestMenu.threeRows(id, inv, view),
                 Component.translatable("container.harshwinter.sled")));
     }
 
@@ -189,6 +195,18 @@ public class Sled extends Boat {
         }
     }
 
+    /** С сундуком — один седок, без сундука — двое. */
+    @Override
+    protected int getMaxPassengers() {
+        return chests() > 0 ? 1 : 2;
+    }
+
+    /** Сани заезжают на блок высотой до 1, а не упираются в него. */
+    @Override
+    public float maxUpStep() {
+        return 1.0F;
+    }
+
     // ---------------------------------------------------------------- физика
 
     private static boolean slippery(BlockState s) {
@@ -219,6 +237,10 @@ public class Sled extends Boat {
     @Override
     public void tick() {
         super.tick();
+        if (!overflow.isEmpty() && !level().isClientSide) {
+            for (ItemStack st : overflow) spawnAtLocation(st);
+            overflow.clear();
+        }
         Player rider = getControllingPassenger() instanceof Player p ? p : null;
 
         if (!level().isClientSide) {
@@ -282,14 +304,32 @@ public class Sled extends Boat {
             Vec3 target = position().add(forward.scale(dist)).add(right.scale(side));
             if (w.isOrderedToSit()) w.setOrderedToSit(false);
             w.getNavigation().stop();
-            if (w.position().distanceToSqr(target.x, getY(), target.z) > 0.04) {
-                w.moveTo(target.x, getY(), target.z, getYRot(), 0.0F);
+            double y = safeY(w, target.x, target.z);
+            if (w.position().distanceToSqr(target.x, y, target.z) > 0.04) {
+                w.moveTo(target.x, y, target.z, getYRot(), 0.0F);
             }
             w.setYRot(getYRot());
             w.setYHeadRot(getYRot());
             w.setYBodyRot(getYRot());
             w.setDeltaMovement(getDeltaMovement());
         }
+    }
+
+    /**
+     * Высота, на которой волк в этой точке стоит на земле и не застревает в блоках
+     * (ищем рядом с высотой саней: на ступеньку выше/ниже).
+     */
+    private double safeY(Wolf w, double x, double z) {
+        double base = Math.floor(getY());
+        double[] order = {0, 1, -1, 2, -2, 3, -3};
+        for (double dy : order) {
+            double y = base + dy;
+            var box = w.getType().getDimensions().makeBoundingBox(x, y, z);
+            if (!level().noCollision(w, box)) continue;
+            var below = box.move(0, -0.2, 0);
+            if (!level().noCollision(w, below)) return y; // стоит на чём-то
+        }
+        return getY();
     }
 
     // ---------------------------------------------------------------- сохранение и поломка
@@ -310,8 +350,16 @@ public class Sled extends Boat {
         entityData.set(CHESTS, tag.getInt("Chests"));
         entityData.set(FUR_SEAT, tag.getBoolean("FurSeat"));
         NonNullList<ItemStack> items = NonNullList.withSize(cargo.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, items, registryAccess());
-        for (int i = 0; i < items.size(); i++) cargo.setItem(i, items.get(i));
+        NonNullList<ItemStack> loaded = NonNullList.withSize(54, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, loaded, registryAccess());
+        for (int i = 0; i < loaded.size(); i++) {
+            if (i < cargo.getContainerSize()) cargo.setItem(i, loaded.get(i));
+            else if (!loaded.get(i).isEmpty()) overflow.add(loaded.get(i));
+        }
+        if (tag.getInt("Chests") > MAX_CHESTS) {
+            entityData.set(CHESTS, MAX_CHESTS);
+            overflow.add(new ItemStack(Items.CHEST, tag.getInt("Chests") - MAX_CHESTS));
+        }
     }
 
     @Override

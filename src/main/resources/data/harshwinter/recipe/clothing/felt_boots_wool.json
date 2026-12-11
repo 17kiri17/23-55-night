@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "FSF"
+  ],
+  "key": {
+    "F": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "harshwinter:felt_boots",
+    "count": 1,
+    "components": {
+      "harshwinter:cloth_material": "wool"
+    }
+  }
+}

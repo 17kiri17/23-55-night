@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "FSF"
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "harshwinter:felt_boots",
+    "count": 1,
+    "components": {
+      "harshwinter:cloth_material": "rabbit"
+    }
+  }
+}

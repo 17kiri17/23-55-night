@@ -279,15 +279,5 @@
   "entity.harshwinter.spear": "Spear",
   "entity.harshwinter.pebble": "Pebble",
   "entity.harshwinter.bola": "Bola",
-  "disaster.harshwinter.start.thunderstorm": "⚡ A severe thunderstorm (power %s)! Lightning strikes high places.",
-  "disaster.harshwinter.start.hurricane": "🌀 HURRICANE (power %s)! The wind tears off weak blocks. Hide in a stone house!",
-  "disaster.harshwinter.start.earthquake": "EARTHQUAKE (power %s)! Flimsy buildings collapse!",
-  "disaster.harshwinter.start.tsunami": "🌊 TSUNAMI! A wave is hitting the shore — run uphill!",
-  "disaster.harshwinter.tsunami_warning": "The sea is strangely retreating from the shore... Get away from the water!",
-  "disaster.harshwinter.end": "The elements calm down.",
-  "disaster.harshwinter.command": "Started disaster: %s (power %s)",
-  "disaster.harshwinter.name.thunderstorm": "thunderstorm",
-  "disaster.harshwinter.name.hurricane": "hurricane",
-  "disaster.harshwinter.name.earthquake": "earthquake",
-  "disaster.harshwinter.name.tsunami": "tsunami"
+  "message.harshwinter.sled_full": "The chest takes the second seat. Let the second rider get off first."
 }

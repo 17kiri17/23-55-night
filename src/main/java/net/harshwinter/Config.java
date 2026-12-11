@@ -76,22 +76,9 @@ public final class Config {
             .comment("Кожу и мех можно получить только ножом для разделки (сырые шкуры, потом сушка).")
             .define("hunting.knifeForHides", true);
 
-    // ---- Стихийные бедствия ----
-    public static final ModConfigSpec.BooleanValue DISASTERS = B
-            .comment("Включить стихийные бедствия: гроза, ураган, землетрясение, цунами.")
-            .define("disasters.enabled", true);
-    public static final ModConfigSpec.BooleanValue DISASTER_DAMAGE = B
-            .comment("Бедствия разрушают непрочные блоки и постройки.")
-            .define("disasters.blockDamage", true);
-    public static final ModConfigSpec.IntValue DISASTER_MIN_INTERVAL = B
-            .comment("Минимальная пауза между бедствиями (тики, 24000 = сутки).")
-            .defineInRange("disasters.minInterval", 48000, 1200, 10_000_000);
-    public static final ModConfigSpec.IntValue DISASTER_MAX_INTERVAL = B
-            .comment("Максимальная пауза между бедствиями (тики).")
-            .defineInRange("disasters.maxInterval", 120000, 1200, 10_000_000);
     public static final ModConfigSpec.BooleanValue STRUCTURAL_COLLAPSE = B
             .comment("Постройки игрока без опоры обрушаются (земля держит только столбом, дерево — пролёт до 6 блоков).")
-            .define("disasters.structuralCollapse", true);
+            .define("buildings.structuralCollapse", true);
 
     // ---- Интерфейс ----
     public static final ModConfigSpec.BooleanValue SHOW_HUD = B
