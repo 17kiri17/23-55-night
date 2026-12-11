@@ -33,7 +33,7 @@ public final class Chimney {
                 BlockState s = level.getBlockState(p);
                 if (s.getBlock() instanceof ChimneyBlock) return pipeReachesSky(level, p.immutable());
                 if (!s.isAir()) return false;
-                if (level.canSeeSky(p)) return true; // прямо над костром дыра в крыше / открытое небо
+                if (openSky(level, p)) return true; // прямо над костром дыра в крыше / открытое небо
             }
             return false;
         }
@@ -46,11 +46,16 @@ public final class Chimney {
         for (int i = 0; i < MAX_PIPE; i++) {
             BlockState s = level.getBlockState(p);
             if (!(s.getBlock() instanceof ChimneyBlock)) {
-                return s.isAir() && level.canSeeSky(p);
+                return s.isAir() && openSky(level, p);
             }
             p.move(0, 1, 0);
         }
         return false;
+    }
+
+    /** Над точкой нет ни одного блока до самого неба (по карте высот, не зависит от освещения). */
+    private static boolean openSky(Level level, BlockPos p) {
+        return p.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ());
     }
 
     private Chimney() {}
