@@ -55,7 +55,14 @@ public final class Chimney {
 
     /** Над точкой нет ни одного блока до самого неба (по карте высот, не зависит от освещения). */
     private static boolean openSky(Level level, BlockPos p) {
-        return p.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ());
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ());
+        BlockPos.MutableBlockPos m = p.mutable();
+        for (int y = p.getY(); y < top; y++) {
+            BlockState s = level.getBlockState(m.setY(y));
+            // барьер (невидимый потолок тестовой площадки) дыму не мешает
+            if (!s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.BARRIER)) return false;
+        }
+        return true;
     }
 
     private Chimney() {}
