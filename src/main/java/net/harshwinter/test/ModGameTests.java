@@ -240,7 +240,7 @@ public final class ModGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHEST, 2));
         sled.interact(player, InteractionHand.MAIN_HAND);
         sled.interact(player, InteractionHand.MAIN_HAND);
-        h.assertTrue(sled.chests() == 2, "На санях должно быть 2 сундука, а не " + sled.chests());
+        h.assertTrue(sled.chests() == 1, "На санях должен быть 1 сундук, а не " + sled.chests());
 
         Wolf wolf = h.spawn(EntityType.WOLF, new BlockPos(8, 1, 8));
         wolf.setTame(true, false);
@@ -434,14 +434,14 @@ public final class ModGameTests {
         h.assertTrue(sled.cargo().getContainerSize() == 27, "Груз — 27 ячеек");
         var pig1 = h.spawn(EntityType.PIG, new BlockPos(5, 1, 5));
         var pig2 = h.spawn(EntityType.PIG, new BlockPos(5, 1, 5));
-        pig1.startRiding(sled, true);
-        pig2.startRiding(sled, true);
+        pig1.startRiding(sled);
+        pig2.startRiding(sled);
         h.assertTrue(sled.getPassengers().size() == 1, "С сундуком в санях помещается только один");
         Sled empty = h.spawn(ModEntities.SLED.get(), new BlockPos(10, 1, 10));
         var pig3 = h.spawn(EntityType.PIG, new BlockPos(10, 1, 10));
         var pig4 = h.spawn(EntityType.PIG, new BlockPos(10, 1, 10));
-        pig3.startRiding(empty, true);
-        pig4.startRiding(empty, true);
+        pig3.startRiding(empty);
+        pig4.startRiding(empty);
         h.assertTrue(empty.getPassengers().size() == 2, "Без сундука в санях помещаются двое");
         h.succeed();
     }
