@@ -152,13 +152,13 @@ public final class Disasters {
     private static void sync(ServerLevel level, Data d) {
         float intensity = d.remaining <= 0 || d.warning > 0 ? 0.0F
                 : Math.min(1.0F, Math.min((d.duration - d.remaining) / 200.0F, d.remaining / 200.0F)) * (0.5F + d.power / 6.0F);
-        PacketDistributor.sendToPlayersInDimension(level, new DisasterPayload((byte) d.active().ordinal(), intensity));
+        net.harshwinter.network.ModNetwork.sendToDimension(level, new DisasterPayload((byte) d.active().ordinal(), intensity));
     }
 
     public static void syncTo(ServerPlayer p) {
         if (p.level() instanceof ServerLevel l && l.dimension() == Level.OVERWORLD) {
             Data d = data(l);
-            PacketDistributor.sendToPlayer(p, new DisasterPayload((byte) d.active().ordinal(), d.remaining > 0 ? 0.8F : 0.0F));
+            net.harshwinter.network.ModNetwork.send(p, new DisasterPayload((byte) d.active().ordinal(), d.remaining > 0 ? 0.8F : 0.0F));
         }
     }
 

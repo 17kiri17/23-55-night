@@ -50,5 +50,18 @@ public final class ModNetwork {
                 }));
     }
 
+    /** Отправить игроку, только если его клиент знает этот пакет (иначе — тихо пропустить). */
+    public static void send(net.minecraft.server.level.ServerPlayer player,
+                            net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        if (player.connection != null && player.connection.hasChannel(payload.type())) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
+    public static void sendToDimension(net.minecraft.server.level.ServerLevel level,
+                                       net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        for (net.minecraft.server.level.ServerPlayer p : level.players()) send(p, payload);
+    }
+
     private ModNetwork() {}
 }

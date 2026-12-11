@@ -217,9 +217,9 @@ public final class TemperatureLogic {
             SMOKE.remove(player.getUUID());
             if (!room.enclosed() && room.openDoor()) issue = 2;
         }
-        PacketDistributor.sendToPlayer(player, new net.harshwinter.network.StatusPayload(
+        net.harshwinter.network.ModNetwork.send(player, new net.harshwinter.network.StatusPayload(
                 player.getData(ModAttachments.THIRST), player.getData(ModAttachments.FROSTBITE), issue));
-        PacketDistributor.sendToPlayer(player, new TemperaturePayload(
+        net.harshwinter.network.ModNetwork.send(player, new TemperaturePayload(
                 body, s.ambient(), s.feelsLike(), s.insulation(), (byte) s.material().ordinal(), s.armor(),
                 room.enclosed(), room.heating(), room.volume(), room.isGreenhouse(),
                 Seasons.daysPerSeason(), Config.SEASONS.get()));

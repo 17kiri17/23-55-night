@@ -169,12 +169,12 @@ public final class BlizzardManager {
     }
 
     public static void sync(ServerLevel level, float intensity, Severity severity) {
-        PacketDistributor.sendToPlayersInDimension(level, new BlizzardPayload(intensity, (byte) severity.ordinal()));
+        net.harshwinter.network.ModNetwork.sendToDimension(level, new BlizzardPayload(intensity, (byte) severity.ordinal()));
     }
 
     public static void syncTo(ServerPlayer player) {
         Level level = player.level();
-        PacketDistributor.sendToPlayer(player,
+        net.harshwinter.network.ModNetwork.send(player,
                 new BlizzardPayload(intensity(level), (byte) severity(level).ordinal()));
     }
 
