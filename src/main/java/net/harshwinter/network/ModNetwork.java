@@ -39,7 +39,7 @@ public final class ModNetwork {
 
         registrar.playToClient(DisasterPayload.TYPE, DisasterPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
-                    net.harshwinter.disaster.Disasters.clientType = net.harshwinter.disaster.Disasters.Type.byId(payload.type());
+                    net.harshwinter.disaster.Disasters.clientType = net.harshwinter.disaster.Disasters.Type.byId(payload.kind());
                     net.harshwinter.disaster.Disasters.clientIntensity = payload.intensity();
                 }));
 
