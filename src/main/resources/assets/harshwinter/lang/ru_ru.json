@@ -297,5 +297,17 @@
   "message.harshwinter.roof_collapse": "Крыша провалилась под тяжестью снега!",
   "message.harshwinter.ground_frozen": "Земля промёрзла — не вспахать. Отогрей её костром.",
   "thermometer.harshwinter.drafts": "Сквозняк: щелей %s, уходит %s%% тепла. Обей стены войлочным утеплителем.",
-  "thermometer.harshwinter.warm_floor": "Тёплый пол: печь под полом греет комнату снизу."
+  "thermometer.harshwinter.warm_floor": "Тёплый пол: печь под полом греет комнату снизу.",
+  "block.harshwinter.snow_bricks": "Снежные кирпичи",
+  "block.harshwinter.ice_bricks": "Ледяные кирпичи",
+  "hud.harshwinter.wind": "Ветер %s, %s м/с",
+  "message.harshwinter.roof_avalanche": "С крыши сошёл снег!",
+  "wind.harshwinter.dir.0": "северный",
+  "wind.harshwinter.dir.1": "северо-восточный",
+  "wind.harshwinter.dir.2": "восточный",
+  "wind.harshwinter.dir.3": "юго-восточный",
+  "wind.harshwinter.dir.4": "южный",
+  "wind.harshwinter.dir.5": "юго-западный",
+  "wind.harshwinter.dir.6": "западный",
+  "wind.harshwinter.dir.7": "северо-западный"
 }

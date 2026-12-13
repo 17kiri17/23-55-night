@@ -297,5 +297,17 @@
   "message.harshwinter.roof_collapse": "The roof caved in under the weight of snow!",
   "message.harshwinter.ground_frozen": "The ground is frozen solid. Warm it up with a campfire.",
   "thermometer.harshwinter.drafts": "Drafts: %s gaps, %s%% of heat escapes. Line the walls with felt.",
-  "thermometer.harshwinter.warm_floor": "Warm floor: a stove under the floor heats the room from below."
+  "thermometer.harshwinter.warm_floor": "Warm floor: a stove under the floor heats the room from below.",
+  "block.harshwinter.snow_bricks": "Snow Bricks",
+  "block.harshwinter.ice_bricks": "Ice Bricks",
+  "hud.harshwinter.wind": "Wind %s, %s m/s",
+  "message.harshwinter.roof_avalanche": "Snow slid off the roof!",
+  "wind.harshwinter.dir.0": "N",
+  "wind.harshwinter.dir.1": "NE",
+  "wind.harshwinter.dir.2": "E",
+  "wind.harshwinter.dir.3": "SE",
+  "wind.harshwinter.dir.4": "S",
+  "wind.harshwinter.dir.5": "SW",
+  "wind.harshwinter.dir.6": "W",
+  "wind.harshwinter.dir.7": "NW"
 }

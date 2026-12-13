@@ -692,5 +692,53 @@ public final class ModGameTests {
         h.succeed();
     }
 
+    // ================================================================ обновление 9
+
+    @GameTest(template = T)
+    public static void windChillsAndWallsShelter(GameTestHelper h) {
+        var level = h.getLevel();
+        net.minecraft.world.phys.Vec3 east = new net.minecraft.world.phys.Vec3(1, 0, 0);
+        h.setBlock(new BlockPos(3, 2, 5), Blocks.STONE);
+        h.assertTrue(net.harshwinter.temperature.Wind.isSheltered(level, h.absolutePos(new BlockPos(6, 2, 5)), east),
+                "За стеной с наветренной стороны — затишье");
+        h.assertTrue(!net.harshwinter.temperature.Wind.isSheltered(level, h.absolutePos(new BlockPos(6, 2, 11)), east),
+                "В чистом поле — продувает");
+        float open = net.harshwinter.temperature.Wind.chill(1.0F, false);
+        float behind = net.harshwinter.temperature.Wind.chill(1.0F, true);
+        h.assertTrue(open < behind && behind < 0.0F, "Ветер холодит, за укрытием — слабее");
+        h.assertTrue(net.harshwinter.temperature.Wind.fromOctant((float) (Math.PI / 2)) == 0,
+                "Ветер, дующий на юг, — северный");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void iglooFromSnowBricks(GameTestHelper h) {
+        buildRoom(h, ModBlocks.SNOW_BRICKS.get());
+        Room.Result r = Room.analyze(h.getLevel(), h.absolutePos(new BlockPos(3, 2, 3)));
+        h.assertTrue(r.enclosed() && r.material() == net.harshwinter.temperature.Shelter.Material.SNOW, "Иглу — снежная комната");
+        h.assertTrue(net.harshwinter.disaster.Structure.span(ModBlocks.SNOW_BRICKS.get().defaultBlockState()) == 3,
+                "Снежные кирпичи держатся куполом");
+        h.assertTrue(SnowBricksBlock.melts(5.0F) && !SnowBricksBlock.melts(-5.0F), "Тает только в тепле");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void snowSlidesOffRoof(GameTestHelper h) {
+        var level = h.getLevel();
+        var stairs = Blocks.OAK_STAIRS.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH);
+        h.setBlock(new BlockPos(5, 3, 5), stairs);
+        h.setBlock(new BlockPos(5, 2, 6), stairs);
+        for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(5, y, 7), Blocks.AIR);
+        h.setBlock(new BlockPos(5, 4, 5), Blocks.SNOW.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 5));
+        BlockPos target = net.harshwinter.survival.Roofs.slideTarget(level, h.absolutePos(new BlockPos(5, 4, 5)));
+        h.assertTrue(target != null && target.equals(h.absolutePos(new BlockPos(5, 3, 7))),
+                "Снег должен скатиться к краю ската, а не в " + target);
+        h.assertTrue(net.harshwinter.survival.Roofs.slide(level, h.absolutePos(new BlockPos(5, 4, 5))) != null, "Снег сошёл");
+        h.assertBlockNotPresent(Blocks.SNOW, new BlockPos(5, 4, 5));
+        h.succeed();
+    }
+
     private ModGameTests() {}
 }

@@ -202,6 +202,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ICICLE = ITEMS.register("icicle",
             () -> new BlockItem(ModBlocks.ICICLE.get(), new Item.Properties().food(new FoodProperties.Builder()
                     .nutrition(0).saturationModifier(0.0F).alwaysEdible().fast().build())));
+    public static final DeferredItem<BlockItem> SNOW_BRICKS = ITEMS.registerSimpleBlockItem("snow_bricks", ModBlocks.SNOW_BRICKS);
+    public static final DeferredItem<BlockItem> ICE_BRICKS = ITEMS.registerSimpleBlockItem("ice_bricks", ModBlocks.ICE_BRICKS);
     public static final DeferredItem<BlockItem> FELT_LINING = ITEMS.registerSimpleBlockItem("felt_lining", ModBlocks.FELT_LINING);
     public static final DeferredItem<BlockItem> CHOPPING_BLOCK = ITEMS.registerSimpleBlockItem("chopping_block", ModBlocks.CHOPPING_BLOCK);
     public static final DeferredItem<BlockItem> WOODPILE = ITEMS.registerSimpleBlockItem("woodpile", ModBlocks.WOODPILE);

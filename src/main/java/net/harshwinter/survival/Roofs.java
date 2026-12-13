@@ -13,7 +13,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -76,6 +81,7 @@ public final class Roofs {
         for (int i = 0; i < 6; i++) {
             int x = player.getBlockX() + r.nextInt(33) - 16, z = player.getBlockZ() + r.nextInt(33) - 16;
             BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+            if (trySlide(level, top, r)) continue;
             check(level, top);
         }
     }
@@ -103,6 +109,76 @@ public final class Roofs {
             }
         }
         return false;
+    }
+
+    // ---------------------------------------------------------------- лавина с крыши
+
+    /** Снег на скате (ступенях крыши). Сходит, когда его много или в оттепель. */
+    public static boolean trySlide(ServerLevel level, BlockPos top, RandomSource r) {
+        BlockState s = level.getBlockState(top);
+        if (!s.is(Blocks.SNOW)) return false;
+        BlockState roof = level.getBlockState(top.below());
+        if (!(roof.getBlock() instanceof StairBlock) || roof.getValue(StairBlock.HALF) != Half.BOTTOM) return false;
+        int layers = s.getValue(SnowLayerBlock.LAYERS);
+        float t = net.harshwinter.temperature.TemperatureLogic.ambient(level, top, 0.0F);
+        float chance = layers >= 5 ? 0.5F : layers >= 2 && t > -3.0F ? 0.35F : 0.0F;
+        if (chance <= 0.0F || r.nextFloat() > chance) return false;
+        return slide(level, top) != null;
+    }
+
+    /**
+     * Куда скатится снег с этой клетки ската: вниз по ступеням до края крыши.
+     * @return точка у края, откуда снег падает вниз, или null, если скатиться некуда
+     */
+    public static BlockPos slideTarget(ServerLevel level, BlockPos snow) {
+        BlockState roof = level.getBlockState(snow.below());
+        if (!(roof.getBlock() instanceof StairBlock)) return null;
+        Direction down = roof.getValue(StairBlock.FACING).getOpposite(); // ступени поднимаются в сторону FACING
+        BlockPos c = snow;
+        for (int i = 0; i < 16; i++) {
+            BlockPos n = c.relative(down);
+            if (!free(level, n)) return null; // упёрся в стену — лежит
+            if (!free(level, n.below())) {
+                c = n;                   // крыша продолжается на том же уровне
+            } else if (!free(level, n.below(2))) {
+                c = n.below();           // следующая ступень ската ниже
+            } else {
+                return n;                // край крыши — дальше пусто
+            }
+        }
+        return null;
+    }
+
+    private static boolean free(ServerLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        return s.isAir() || s.is(Blocks.SNOW);
+    }
+
+    /** Снег съезжает с крыши и падает с края (может засыпать вход). @return где упал */
+    public static BlockPos slide(ServerLevel level, BlockPos snow) {
+        BlockState s = level.getBlockState(snow);
+        if (!s.is(Blocks.SNOW)) return null;
+        BlockPos target = slideTarget(level, snow);
+        if (target == null) return null;
+        int layers = s.getValue(SnowLayerBlock.LAYERS);
+        level.removeBlock(snow, false);
+        // захватывает снег по пути
+        BlockState falling = layers >= 8 ? Blocks.SNOW_BLOCK.defaultBlockState()
+                : Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Math.min(8, layers + 1));
+        level.setBlock(target, falling, Block.UPDATE_ALL);
+        FallingBlockEntity fb = FallingBlockEntity.fall(level, target, falling);
+        fb.setHurtsEntities(0.5F, 4);
+        level.playSound(null, target, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1.2F, 0.6F);
+        for (ServerPlayer pl : level.getPlayers(x -> x.blockPosition().closerThan(target, 16))) {
+            pl.displayClientMessage(Component.translatable("message.harshwinter.roof_avalanche")
+                    .withStyle(ChatFormatting.WHITE), true);
+            if (pl.getBoundingBox().inflate(0.5).contains(Vec3.atCenterOf(target.below(2)))
+                    || pl.blockPosition().closerThan(target.below(2), 1.5)) {
+                pl.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            }
+        }
+        return target;
     }
 
     /** Крыша проваливается: сам блок и снег над ним падают вниз. */

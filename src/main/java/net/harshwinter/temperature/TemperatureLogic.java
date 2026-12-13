@@ -148,6 +148,12 @@ public final class TemperatureLogic {
             exposure -= biome.coldEnoughToSnow(head) ? 3.0F : 4.0F;
         }
 
+        // ветер выдувает тепло на открытом месте; за стеной, холмом или деревьями — тише
+        if (exposed) {
+            float wind = Wind.strength(level);
+            if (wind > 0.05F) exposure += Wind.chill(wind, Wind.isSheltered(level, head, Wind.blow(level)));
+        }
+
         float blizzard = BlizzardManager.intensity(level);
         if (blizzard > 0.0F && biome.getBaseTemperature() < 1.0F) {
             Severity s = BlizzardManager.severity(level);

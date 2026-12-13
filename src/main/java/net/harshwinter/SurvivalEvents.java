@@ -63,6 +63,7 @@ public final class SurvivalEvents {
             if (p.tickCount % 20 == 0) Avalanche.check(p);
             if (p.tickCount % 40 == 7) net.harshwinter.survival.Icing.tick(p);
             if (p.tickCount % 60 == 13) net.harshwinter.survival.Roofs.tick(p);
+            if (p.tickCount % 100 == 21) net.harshwinter.temperature.Wind.tick(p);
         }
     }
 

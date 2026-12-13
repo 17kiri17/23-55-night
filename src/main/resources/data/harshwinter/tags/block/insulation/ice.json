@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#minecraft:ice"
+    "#minecraft:ice",
+    "harshwinter:ice_bricks"
   ]
 }

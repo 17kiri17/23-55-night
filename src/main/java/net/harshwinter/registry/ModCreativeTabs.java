@@ -39,6 +39,8 @@ public final class ModCreativeTabs {
                         out.accept(ModItems.TINDER.get());
                         out.accept(ModItems.FELT_LINING.get());
                         out.accept(ModItems.ICICLE.get());
+                        out.accept(ModItems.SNOW_BRICKS.get());
+                        out.accept(ModItems.ICE_BRICKS.get());
                         out.accept(ModItems.FIRE_DRILL.get());
                         out.accept(ModItems.BURNT_TORCH.get());
                         out.accept(ModItems.HEATER.get());

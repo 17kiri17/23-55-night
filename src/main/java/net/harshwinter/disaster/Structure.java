@@ -70,6 +70,8 @@ public final class Structure {
 
     /** Допустимый пролёт для материала. */
     public static int span(BlockState state) {
+        // снежные и ледяные кирпичи держатся куполом, как в иглу
+        if (state.getBlock() instanceof net.harshwinter.block.SnowBricksBlock) return 3;
         return switch (Shelter.Material.of(state)) {
             case EARTH -> 0;
             case SNOW, GLASS, WOOL, LEAVES -> 1;

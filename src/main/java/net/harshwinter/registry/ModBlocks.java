@@ -100,5 +100,17 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_BROWN).strength(0.3F).sound(SoundType.WOOL).noCollission()
                     .ignitedByLava()));
 
+    /** Снежные кирпичи: для иглу. Тают в тепле. */
+    public static final DeferredBlock<net.harshwinter.block.SnowBricksBlock> SNOW_BRICKS = BLOCKS.register("snow_bricks",
+            () -> new net.harshwinter.block.SnowBricksBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW).strength(0.6F).sound(SoundType.SNOW).randomTicks()));
+
+    /** Ледяные кирпичи: прозрачные, для окон иглу. Тают в тепле. */
+    public static final DeferredBlock<net.harshwinter.block.SnowBricksBlock> ICE_BRICKS = BLOCKS.register("ice_bricks",
+            () -> new net.harshwinter.block.SnowBricksBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.ICE).strength(0.8F).sound(SoundType.GLASS).friction(0.98F).noOcclusion()
+                    .randomTicks().isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+
     private ModBlocks() {}
 }

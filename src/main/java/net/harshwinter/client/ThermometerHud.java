@@ -134,6 +134,15 @@ public final class ThermometerHud {
             g.drawString(font, line, x, lineY, 0xFFE6C98F, true);
             lineY -= 10;
         }
+        if (ClientTemperature.received && net.harshwinter.temperature.Wind.clientStrength > 0.1F) {
+            float ws = net.harshwinter.temperature.Wind.clientStrength;
+            int oct = net.harshwinter.temperature.Wind.fromOctant(net.harshwinter.temperature.Wind.clientAngle);
+            Component line = Component.translatable("hud.harshwinter.wind",
+                    Component.translatable("wind.harshwinter.dir." + oct),
+                    Math.round(ws * net.harshwinter.temperature.Wind.MAX_SPEED));
+            g.drawString(font, line, x, lineY, ws > 0.7F ? 0xFFFF9A7A : 0xFFC8D8E8, true);
+            lineY -= 10;
+        }
         if (BlizzardManager.clientIntensity > 0.05F) {
             Component line = Component.translatable(BlizzardManager.clientSeverity.translationKey());
             g.drawString(font, line, x, lineY, 0xFFB8E0FF, true);

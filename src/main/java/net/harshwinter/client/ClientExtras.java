@@ -91,6 +91,7 @@ public final class ClientExtras {
         public static void tick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
+            windEffects(mc);
             while (CLOTHING_KEY.consumeClick()) {
                 if (mc.screen == null) PacketDistributor.sendToServer(new OpenClothingPayload());
             }
@@ -109,6 +110,29 @@ public final class ClientExtras {
         }
 
         private GameBus() {}
+    }
+
+    /** Ветер: позёмка по ветру, а сильный ветер на открытом месте толкает игрока. */
+    private static void windEffects(Minecraft mc) {
+        float ws = net.harshwinter.temperature.Wind.clientStrength;
+        if (mc.level == null || mc.isPaused() || ws < 0.35F) return;
+        Player p = mc.player;
+        Level level = mc.level;
+        Vec3 b = net.harshwinter.temperature.Wind.blow(net.harshwinter.temperature.Wind.clientAngle);
+        boolean outside = level.canSeeSky(p.blockPosition().above());
+        if (!outside) return;
+        if (ws > 0.6F && !p.isCreative() && !p.isSpectator() && !p.isPassenger() && p.onGround()) {
+            p.setDeltaMovement(p.getDeltaMovement().add(b.scale(0.006 * (ws - 0.5))));
+        }
+        boolean cold = level.getBiome(p.blockPosition()).value().coldEnoughToSnow(p.blockPosition());
+        int n = (int) (ws * 6);
+        for (int i = 0; i < n; i++) {
+            double x = p.getX() + (level.random.nextDouble() - 0.5) * 20;
+            double y = p.getY() + level.random.nextDouble() * 3 - 0.5;
+            double z = p.getZ() + (level.random.nextDouble() - 0.5) * 20;
+            level.addParticle(cold ? ParticleTypes.SNOWFLAKE : ParticleTypes.WHITE_ASH,
+                    x, y, z, b.x * ws * 0.8, 0.0, b.z * ws * 0.8);
+        }
     }
 
     // ================================================================ окно одежды

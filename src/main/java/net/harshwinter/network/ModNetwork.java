@@ -37,6 +37,12 @@ public final class ModNetwork {
                     }
                 }));
 
+        registrar.playToClient(WindPayload.TYPE, WindPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    net.harshwinter.temperature.Wind.clientAngle = payload.angle();
+                    net.harshwinter.temperature.Wind.clientStrength = payload.strength();
+                }));
+
         registrar.playToClient(BlizzardPayload.TYPE, BlizzardPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     BlizzardManager.clientIntensity = payload.intensity();

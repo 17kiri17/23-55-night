@@ -120,6 +120,7 @@ public final class Room {
                     float ins = thick ? Math.min(1.0F, m.insulation * 1.25F + 0.05F) : m.insulation;
                     if (lined) ins = Math.min(1.0F, ins + 0.3F);
                     if (draft) ins *= 0.6F;
+                    if (!thick) ins *= Wind.wallFactor(level, d); // наветренную стену продувает
                     insulationSum += ins;
                     warmSum += m.warmUp * (thick ? 1.5F : 1.0F);
                     materialCounts[m.ordinal()]++;
