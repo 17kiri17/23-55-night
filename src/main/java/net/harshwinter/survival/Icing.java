@@ -134,6 +134,14 @@ public final class Icing {
                 if (TemperatureLogic.ambient(level, q, 0.0F) >= GLASS_TEMP) continue;
                 float t = glassTemperature(level, q);
                 if (t < GLASS_TEMP && r.nextFloat() < chance(t, GLASS_TEMP, blizzard)) frostGlass(level, q);
+            } else if (s.getBlock() instanceof net.harshwinter.block.IcicleBlock) {
+                tickIcicle(level, q, s, r);
+            } else if (s.isAir() && isEave(level, q)) {
+                float t = TemperatureLogic.ambient(level, q, 0.0F);
+                // сосульки растут, когда днём подтаивает, а в тени снова замерзает
+                if (t < 0.0F && t > -25.0F && r.nextFloat() < (level.isDay() ? 0.35F : 0.12F)) {
+                    level.setBlock(q, ModBlocks.ICICLE.get().defaultBlockState(), Block.UPDATE_ALL);
+                }
             } else if (s.isAir() || s.getBlock() instanceof RimeBlock) {
                 List<Direction> faces = freeFaces(level, q, s);
                 if (faces.isEmpty()) continue;
@@ -194,6 +202,41 @@ public final class Icing {
 
     public static void tickFrostedGlass(ServerLevel level, BlockPos pos, BlockState state) {
         if (glassTemperature(level, pos) > GLASS_TEMP + 6.0F || !Config.ICING.get()) thawGlass(level, pos);
+    }
+
+    // ---------------------------------------------------------------- сосульки
+
+    /** Край крыши: сверху блок постройки, снизу пусто, а сбоку — открытое небо. */
+    public static boolean isEave(ServerLevel level, BlockPos q) {
+        BlockPos up = q.above();
+        BlockState roof = level.getBlockState(up);
+        if (!roof.isFaceSturdy(level, up, Direction.DOWN) || !freezable(level, up, roof)) return false;
+        if (!level.getBlockState(q.below()).isAir()) return false;
+        if (level.canSeeSky(q)) return false;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (level.canSeeSky(q.relative(d))) return true;
+        }
+        return false;
+    }
+
+    /** Случайный тик сосульки: в мороз растёт вниз, в оттепель отрывается и падает. */
+    public static void tickIcicle(ServerLevel level, BlockPos pos, BlockState state, RandomSource r) {
+        if (!Config.ICING.get()) {
+            level.removeBlock(pos, false);
+            return;
+        }
+        float t = TemperatureLogic.ambient(level, pos, 0.0F) + HeatSources.heatAround(level, Vec3.atCenterOf(pos));
+        if (t > 1.0F) {
+            // тает: нижняя сосулька падает
+            BlockPos tip = pos;
+            while (level.getBlockState(tip.below()).getBlock() instanceof net.harshwinter.block.IcicleBlock) tip = tip.below();
+            if (r.nextInt(3) == 0) net.harshwinter.block.IcicleBlock.drop(level, tip);
+            else level.sendParticles(ParticleTypes.DRIPPING_WATER, tip.getX() + 0.5, tip.getY(), tip.getZ() + 0.5, 1, 0, 0, 0, 0);
+        } else if (t < 0.0F && state.getValue(net.harshwinter.block.IcicleBlock.TIP) && r.nextInt(3) == 0
+                && level.getBlockState(pos.below()).isAir() && level.getBlockState(pos.below(2)).isAir()
+                && net.harshwinter.block.IcicleBlock.length(level, pos) < net.harshwinter.block.IcicleBlock.MAX_LENGTH) {
+            level.setBlock(pos.below(), ModBlocks.ICICLE.get().defaultBlockState(), Block.UPDATE_ALL);
+        }
     }
 
     // ---------------------------------------------------------------- двери

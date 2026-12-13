@@ -288,5 +288,14 @@
   "material.harshwinter.log": "брёвна",
   "hud.harshwinter.warming": " (прогрев до %s)",
   "hud.harshwinter.cooling": " (остывает до %s)",
-  "thermometer.harshwinter.mass": "Сейчас в доме %s°. Стены прогреваются ~%s с, держат тепло ~%s с."
+  "thermometer.harshwinter.mass": "Сейчас в доме %s°. Стены прогреваются ~%s с, держат тепло ~%s с.",
+  "block.harshwinter.icicle": "Сосулька",
+  "item.harshwinter.icicle": "Сосулька",
+  "block.harshwinter.felt_lining": "Войлочный утеплитель",
+  "item.harshwinter.felt_lining": "Войлочный утеплитель",
+  "message.harshwinter.roof_creak": "Крыша скрипит под снегом! Счисти снег лопатой, пока не провалилась.",
+  "message.harshwinter.roof_collapse": "Крыша провалилась под тяжестью снега!",
+  "message.harshwinter.ground_frozen": "Земля промёрзла — не вспахать. Отогрей её костром.",
+  "thermometer.harshwinter.drafts": "Сквозняк: щелей %s, уходит %s%% тепла. Обей стены войлочным утеплителем.",
+  "thermometer.harshwinter.warm_floor": "Тёплый пол: печь под полом греет комнату снизу."
 }

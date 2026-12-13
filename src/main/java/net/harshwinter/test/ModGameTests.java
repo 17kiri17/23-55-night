@@ -585,5 +585,112 @@ public final class ModGameTests {
         h.succeed();
     }
 
+    // ================================================================ обновление 8
+
+    @GameTest(template = T)
+    public static void draftsAndFeltLining(GameTestHelper h) {
+        buildRoom(h, Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(4, 2, 4), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+        var level = h.getLevel();
+        BlockPos in = h.absolutePos(new BlockPos(3, 2, 3));
+        Room.Result tight = Room.analyze(level, in);
+        h.assertTrue(tight.enclosed() && tight.drafts() == 0, "Сплошные стены — без сквозняков");
+        h.setBlock(new BlockPos(1, 3, 4), Blocks.OAK_SLAB);
+        Room.Result leaky = Room.analyze(level, in);
+        h.assertTrue(leaky.enclosed() && leaky.drafts() == 1, "Плита в стене — щель, а щелей " + leaky.drafts());
+        h.assertTrue(leaky.heating() < tight.heating(), "Сквозняк уносит тепло");
+        h.setBlock(new BlockPos(2, 3, 4), ModBlocks.FELT_LINING.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(net.minecraft.core.Direction.WEST), true));
+        Room.Result lined = Room.analyze(level, in);
+        h.assertTrue(lined.drafts() == 0, "Утеплитель закрывает щель");
+        h.assertTrue(lined.insulation() > leaky.insulation(), "Утеплитель повышает теплоизоляцию");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void stoveUnderFloorWarmsRoom(GameTestHelper h) {
+        buildRoom(h, Blocks.STONE_BRICKS);
+        h.setBlock(new BlockPos(4, 0, 4), ModBlocks.HEATER.get().defaultBlockState().setValue(HeaterBlock.LIT, true));
+        Room.Result r = Room.analyze(h.getLevel(), h.absolutePos(new BlockPos(3, 2, 3)));
+        h.assertTrue(r.enclosed() && r.warmFloor(), "Печь под полом — тёплый пол");
+        h.assertTrue(r.power() >= HeaterBlock.HEATER_POWER * 0.5F, "Тепло от печи снизу идёт в комнату, мощность " + r.power());
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void snowCrushesWeakRoof(GameTestHelper h) {
+        var level = h.getLevel();
+        h.setBlock(new BlockPos(3, 4, 3), Blocks.OAK_PLANKS);
+        net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(3, 4, 3)));
+        h.setBlock(new BlockPos(3, 5, 3), Blocks.SNOW_BLOCK);
+        h.setBlock(new BlockPos(3, 6, 3), Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 4));
+        h.setBlock(new BlockPos(8, 4, 8), Blocks.STONE_BRICKS);
+        net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(8, 4, 8)));
+        h.setBlock(new BlockPos(8, 5, 8), Blocks.SNOW_BLOCK);
+        h.setBlock(new BlockPos(8, 6, 8), Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 4));
+        h.assertTrue(!net.harshwinter.survival.Roofs.check(level, h.absolutePos(new BlockPos(8, 6, 8))), "Каменная крыша держит снег");
+        h.assertTrue(net.harshwinter.survival.Roofs.check(level, h.absolutePos(new BlockPos(3, 6, 3))), "Дощатая крыша под 12 слоями снега проваливается");
+        h.assertTrue(!h.getBlockState(new BlockPos(3, 4, 3)).is(Blocks.OAK_PLANKS), "Доска должна упасть");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void heavyStoneCrushesGlass(GameTestHelper h) {
+        var level = h.getLevel();
+        h.setBlock(new BlockPos(3, 0, 3), Blocks.STONE);
+        h.setBlock(new BlockPos(3, 1, 3), Blocks.GLASS);
+        h.setBlock(new BlockPos(3, 2, 3), Blocks.STONE_BRICKS);
+        h.setBlock(new BlockPos(3, 3, 3), Blocks.STONE_BRICKS);
+        for (int y = 1; y <= 3; y++) net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(3, y, 3)));
+        int n = net.harshwinter.disaster.Structure.crush(level, h.absolutePos(new BlockPos(3, 3, 3)));
+        h.assertTrue(n > 0 && !h.getBlockState(new BlockPos(3, 1, 3)).is(Blocks.GLASS), "Два каменных блока раздавливают стекло");
+        // доски держат тот же вес
+        h.setBlock(new BlockPos(8, 0, 8), Blocks.STONE);
+        h.setBlock(new BlockPos(8, 1, 8), Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(8, 2, 8), Blocks.STONE_BRICKS);
+        h.setBlock(new BlockPos(8, 3, 8), Blocks.STONE_BRICKS);
+        for (int y = 1; y <= 3; y++) net.harshwinter.disaster.Structure.track(level, h.absolutePos(new BlockPos(8, y, 8)));
+        h.assertTrue(net.harshwinter.disaster.Structure.crush(level, h.absolutePos(new BlockPos(8, 3, 8))) == 0, "Доски выдерживают");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void choppedTreeFalls(GameTestHelper h) {
+        var level = h.getLevel();
+        h.setBlock(new BlockPos(8, 0, 8), Blocks.DIRT);
+        for (int y = 1; y <= 5; y++) h.setBlock(new BlockPos(8, y, 8), Blocks.OAK_LOG);
+        h.setBlock(new BlockPos(8, 1, 8), Blocks.AIR);
+        int fell = net.harshwinter.disaster.Structure.fellTree(level, h.absolutePos(new BlockPos(8, 1, 8)));
+        h.assertTrue(fell == 4, "Срубленное дерево падает целиком, упало " + fell);
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void icicleHangsAndBreaks(GameTestHelper h) {
+        h.setBlock(new BlockPos(3, 5, 3), Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(3, 4, 3), ModBlocks.ICICLE.get());
+        h.assertTrue(h.getBlockState(new BlockPos(3, 4, 3)).canSurvive(h.getLevel(), h.absolutePos(new BlockPos(3, 4, 3))),
+                "Сосулька держится под доской");
+        h.setBlock(new BlockPos(3, 5, 3), Blocks.AIR);
+        h.assertBlockNotPresent(ModBlocks.ICICLE.get(), new BlockPos(3, 4, 3));
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void groundFreezesAndCellarKeepsCold(GameTestHelper h) {
+        var level = h.getLevel();
+        h.setBlock(new BlockPos(5, 1, 5), Blocks.DIRT);
+        BlockPos dirt = h.absolutePos(new BlockPos(5, 1, 5));
+        h.assertTrue(net.harshwinter.survival.FrozenGround.isFrozen(level, dirt, Blocks.DIRT.defaultBlockState(), -10.0F), "В мороз земля промерзает");
+        h.assertTrue(!net.harshwinter.survival.FrozenGround.isFrozen(level, dirt, Blocks.DIRT.defaultBlockState(), 5.0F), "В тепле не промерзает");
+        h.assertTrue(!net.harshwinter.survival.FrozenGround.isFrozen(level, dirt, Blocks.STONE.defaultBlockState(), -10.0F), "Камень — не земля");
+        // подвал-ледник: толща земли сверху и лёд рядом
+        for (int y = 3; y <= 11; y++) h.setBlock(new BlockPos(10, y, 10), Blocks.STONE);
+        h.setBlock(new BlockPos(11, 2, 10), Blocks.PACKED_ICE);
+        float t = net.harshwinter.survival.Spoilage.storageTemperature(level, h.absolutePos(new BlockPos(10, 2, 10)));
+        h.assertTrue(t < 0.0F, "В подвале со льдом еда не портится, а там " + t);
+        h.succeed();
+    }
+
     private ModGameTests() {}
 }

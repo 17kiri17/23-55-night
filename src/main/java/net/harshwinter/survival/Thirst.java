@@ -70,6 +70,7 @@ public final class Thirst {
         if (stack.is(ModItems.VEGETABLE_SOUP.get()) || stack.is(ModItems.MEAT_STEW.get())
                 || stack.is(ModItems.FISH_SOUP.get()) || stack.is(ModItems.PORRIDGE.get())) return 4.0F;
         if (stack.is(Items.MELON_SLICE)) return 2.0F;
+        if (stack.is(ModItems.ICICLE.get())) return 2.0F;
         if (stack.is(Items.POTION) || stack.is(Items.OMINOUS_BOTTLE)) return 3.0F;
         if (stack.is(Items.CARROT) || stack.is(Items.BEETROOT) || stack.is(Items.CHORUS_FRUIT)) return 0.5F;
         if (stack.is(ModItems.BERRY_JAM.get())) return 1.0F;
@@ -127,6 +128,9 @@ public final class Thirst {
 
     /** Вызвать после того, как игрок что-то съел или выпил. */
     public static void onConsumed(ServerPlayer p, ItemStack stack) {
+        if (stack.is(ModItems.ICICLE.get())) { // грызть лёд — холодно
+            p.setData(ModAttachments.BODY_TEMP, p.getData(ModAttachments.BODY_TEMP) - 0.3F);
+        }
         float w = waterValue(stack);
         if (w != 0) add(p, w);
         if (w > 0) showLevel(p);

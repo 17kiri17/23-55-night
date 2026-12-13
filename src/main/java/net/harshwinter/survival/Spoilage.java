@@ -99,6 +99,25 @@ public final class Spoilage {
         }
     }
 
+    /**
+     * Температура хранения: ящик со льдом — −10, подвал-ледник (под землёй и лёд/снег в 3 блоках) — −5,
+     * просто подвал — около +4 (еда портится вдвое медленнее), иначе — температура воздуха.
+     */
+    public static float storageTemperature(Level level, BlockPos pos) {
+        if (iceBox(level, pos)) return -10.0F;
+        float under = TemperatureLogic.undergroundFactor(TemperatureLogic.naturalCover(level, pos));
+        if (under >= 0.5F && iceNearby(level, pos, 3)) return -5.0F;
+        return TemperatureLogic.ambient(level, pos, 0.6F);
+    }
+
+    public static boolean iceNearby(Level level, BlockPos pos, int r) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(BlockTags.ICE) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.POWDER_SNOW)) return true;
+        }
+        return false;
+    }
+
     /** Ледник: рядом лёд или снег. */
     private static boolean iceBox(Level level, BlockPos pos) {
         for (Direction d : Direction.values()) {
@@ -116,7 +135,7 @@ public final class Spoilage {
         CompoundTag data = be.getPersistentData();
         long last = data.contains(LAST_CHECK) ? data.getLong(LAST_CHECK) : now;
         long elapsed = Math.max(0, now - last);
-        float temp = iceBox(level, pos) ? -10.0F : TemperatureLogic.ambient(level, pos, 0.6F);
+        float temp = storageTemperature(level, pos);
         float factor = coldFactor(temp);
         boolean changed = false;
         for (int i = 0; i < c.getContainerSize(); i++) {

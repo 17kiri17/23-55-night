@@ -198,6 +198,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GREAT_STOVE = ITEMS.registerSimpleBlockItem("great_stove", ModBlocks.GREAT_STOVE);
     public static final DeferredItem<BlockItem> DRYING_RACK = ITEMS.registerSimpleBlockItem("drying_rack", ModBlocks.DRYING_RACK);
     public static final DeferredItem<BlockItem> CHIMNEY = ITEMS.registerSimpleBlockItem("chimney", ModBlocks.CHIMNEY);
+    /** Сосулька: можно повесить обратно или погрызть вместо воды (холодно!). */
+    public static final DeferredItem<BlockItem> ICICLE = ITEMS.register("icicle",
+            () -> new BlockItem(ModBlocks.ICICLE.get(), new Item.Properties().food(new FoodProperties.Builder()
+                    .nutrition(0).saturationModifier(0.0F).alwaysEdible().fast().build())));
+    public static final DeferredItem<BlockItem> FELT_LINING = ITEMS.registerSimpleBlockItem("felt_lining", ModBlocks.FELT_LINING);
     public static final DeferredItem<BlockItem> CHOPPING_BLOCK = ITEMS.registerSimpleBlockItem("chopping_block", ModBlocks.CHOPPING_BLOCK);
     public static final DeferredItem<BlockItem> WOODPILE = ITEMS.registerSimpleBlockItem("woodpile", ModBlocks.WOODPILE);
     public static final DeferredItem<BlockItem> COOLER = ITEMS.registerSimpleBlockItem("cooler", ModBlocks.COOLER);

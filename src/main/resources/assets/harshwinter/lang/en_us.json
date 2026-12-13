@@ -288,5 +288,14 @@
   "material.harshwinter.log": "logs",
   "hud.harshwinter.warming": " (warming to %s)",
   "hud.harshwinter.cooling": " (cooling to %s)",
-  "thermometer.harshwinter.mass": "The house is at %s° now. Walls warm up in ~%s s and hold heat ~%s s."
+  "thermometer.harshwinter.mass": "The house is at %s° now. Walls warm up in ~%s s and hold heat ~%s s.",
+  "block.harshwinter.icicle": "Icicle",
+  "item.harshwinter.icicle": "Icicle",
+  "block.harshwinter.felt_lining": "Felt Lining",
+  "item.harshwinter.felt_lining": "Felt Lining",
+  "message.harshwinter.roof_creak": "The roof creaks under the snow! Shovel it off before it caves in.",
+  "message.harshwinter.roof_collapse": "The roof caved in under the weight of snow!",
+  "message.harshwinter.ground_frozen": "The ground is frozen solid. Warm it up with a campfire.",
+  "thermometer.harshwinter.drafts": "Drafts: %s gaps, %s%% of heat escapes. Line the walls with felt.",
+  "thermometer.harshwinter.warm_floor": "Warm floor: a stove under the floor heats the room from below."
 }

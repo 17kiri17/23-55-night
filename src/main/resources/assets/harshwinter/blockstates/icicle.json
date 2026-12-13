@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "harshwinter:block/icicle"
+    },
+    "tip=true": {
+      "model": "harshwinter:block/icicle_tip"
+    }
+  }
+}

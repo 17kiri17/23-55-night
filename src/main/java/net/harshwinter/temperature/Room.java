@@ -25,9 +25,15 @@ public final class Room {
     public static final float MAX_ROOM_HEAT = 40.0F;
 
     public record Result(boolean enclosed, int volume, float insulation, Shelter.Material material,
-                         float power, float glassRoof, int smoke, boolean openDoor, long anchor, float warmUp) {
-        public static final Result OPEN = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, false, 0L, 1.0F);
-        public static final Result OPEN_DOOR = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, true, 0L, 1.0F);
+                         float power, float glassRoof, int smoke, boolean openDoor, long anchor, float warmUp,
+                         int drafts, boolean warmFloor) {
+        public static final Result OPEN = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, false, 0L, 1.0F, 0, false);
+        public static final Result OPEN_DOOR = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, true, 0L, 1.0F, 0, false);
+
+        /** Сквозняки: каждая щель уносит 3 % тепла (не больше половины). */
+        public float draftLoss() {
+            return Math.max(0.5F, 1.0F - 0.03F * drafts);
+        }
 
         /** Остывание: чем теплее стены и чем они массивнее, тем дольше держится тепло (сек). */
         public float coolDown() {
@@ -38,13 +44,13 @@ public final class Room {
         public float heating() {
             if (!enclosed || volume <= 0) return 0.0F;
             float retention = 0.5F + 0.5F * insulation;
-            return Mth.clamp(power / volume * HEAT_FACTOR * retention, -30.0F, MAX_ROOM_HEAT);
+            return Mth.clamp(power / volume * HEAT_FACTOR * retention * draftLoss(), -30.0F, MAX_ROOM_HEAT);
         }
 
         /** Сколько нужно мощности, чтобы отопление дало +targetHeat °C. */
         public float powerNeededFor(float targetHeat) {
             float retention = 0.5F + 0.5F * insulation;
-            return targetHeat * volume / (HEAT_FACTOR * retention);
+            return targetHeat * volume / (HEAT_FACTOR * retention * draftLoss());
         }
 
         public boolean isGreenhouse() {
@@ -68,6 +74,9 @@ public final class Room {
         int[] materialCounts = new int[Shelter.Material.values().length];
         int roofCells = 0, glassRoofCells = 0, smoke = 0;
         boolean openDoor = false;
+        int drafts = 0;
+        boolean warmFloor = false;
+        LongOpenHashSet floorHeaters = new LongOpenHashSet();
 
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         while (!queue.isEmpty()) {
@@ -99,17 +108,36 @@ public final class Room {
                 if (Shelter.isWall(level, p, state)) {
                     walls.add(key);
                     Shelter.Material m = Shelter.Material.of(state);
+                    // утеплитель (войлок) на этой стене изнутри: тепло держится лучше, щелей нет
+                    boolean lined = here.getBlock() instanceof net.harshwinter.block.FeltLiningBlock
+                            && net.minecraft.world.level.block.MultifaceBlock.hasFace(here, d);
+                    boolean draft = !lined && isDraft(level, p, state);
+                    if (draft) drafts++;
                     // двойная стена (за блоком ещё один) держит тепло заметно лучше
                     BlockPos behind = new BlockPos(nx + d.getStepX(), ny + d.getStepY(), nz + d.getStepZ());
                     BlockState back = level.getBlockState(behind);
                     boolean thick = !back.isAir() && Shelter.isWall(level, behind, back);
-                    insulationSum += thick ? Math.min(1.0F, m.insulation * 1.25F + 0.05F) : m.insulation;
+                    float ins = thick ? Math.min(1.0F, m.insulation * 1.25F + 0.05F) : m.insulation;
+                    if (lined) ins = Math.min(1.0F, ins + 0.3F);
+                    if (draft) ins *= 0.6F;
+                    insulationSum += ins;
                     warmSum += m.warmUp * (thick ? 1.5F : 1.0F);
                     materialCounts[m.ordinal()]++;
                     HeatSources.Source s = HeatSources.sourceOf(state);
                     if (s != null) {
                         power += s.power(); // печь, встроенная в стену
                         if (Chimney.needsChimney(state) && !Chimney.isVented(level, p.immutable(), state)) smoke++;
+                    }
+                    // тёплый пол: печь или костёр прямо под полом греет комнату снизу
+                    if (d == Direction.DOWN) {
+                        for (int k = 1; k <= 2; k++) {
+                            BlockPos under = new BlockPos(nx, ny - k, nz);
+                            HeatSources.Source hs = HeatSources.sourceOf(level.getBlockState(under));
+                            if (hs != null && hs.power() > 0 && floorHeaters.add(under.asLong())) {
+                                power += hs.power() * FLOOR_SHARE;
+                                warmFloor = true;
+                            }
+                        }
                     }
                     if (d == Direction.UP) {
                         roofCells++;
@@ -136,7 +164,18 @@ public final class Room {
         float insulation = Mth.clamp(insulationSum / walls.size(), 0.0F, 1.0F);
         float glass = roofCells == 0 ? 0.0F : (float) glassRoofCells / roofCells;
         float warmUp = Math.max(1.0F, warmSum / walls.size());
-        return new Result(true, visited.size(), insulation, main, power, glass, smoke, false, anchor, warmUp);
+        return new Result(true, visited.size(), insulation, main, power, glass, smoke, false, anchor, warmUp, drafts, warmFloor);
+    }
+
+    /** Доля мощности печи под полом, которая уходит в комнату сверху. */
+    public static final float FLOOR_SHARE = 0.6F;
+
+    /** Щель в стене: ступени, плиты, стеклянные панели, заборы — не сплошной блок (двери и люки не считаются). */
+    public static boolean isDraft(Level level, BlockPos pos, BlockState state) {
+        if (state.isCollisionShapeFullBlock(level, pos)) return false;
+        if (state.is(net.minecraft.tags.BlockTags.DOORS) || state.is(net.minecraft.tags.BlockTags.TRAPDOORS)) return false;
+        if (state.getBlock() instanceof net.harshwinter.block.ChimneyBlock) return false;
+        return !state.is(net.minecraft.tags.BlockTags.LEAVES);
     }
 
     private Room() {}

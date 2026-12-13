@@ -198,6 +198,7 @@ public final class TemperatureLogic {
 
         float feels = ambient + armor + heat + drinks + bottle + wet;
         if (player.hasEffect(ModEffects.COMMON_COLD)) feels -= 2.0F; // при простуде знобит
+        if (room.enclosed() && room.warmFloor() && player.onGround()) feels += 2.0F; // тёплый пол греет ноги
         if (player.getVehicle() instanceof net.harshwinter.entity.Sled sled && sled.hasFurSeat()) feels += 8.0F;
         float body = player.getData(ModAttachments.BODY_TEMP);
         net.harshwinter.survival.Icing.rememberRoom(player, room.enclosed() ? ambient + roomHeat : Float.NaN);
@@ -236,6 +237,7 @@ public final class TemperatureLogic {
         }
 
         player.setData(ModAttachments.BODY_TEMP, body);
+        net.harshwinter.survival.FrozenGround.remember(player, s.ambient());
         Room.Result room = s.room();
 
         // --- жажда, болезни, обморожение, порча еды в инвентаре

@@ -52,6 +52,13 @@ public class ThermometerItem extends Item {
                 sp.sendSystemMessage(Component.translatable("thermometer.harshwinter.mass",
                         f(s.roomHeat()), Math.round(room.warmUp()), Math.round(room.coolDown()))
                         .withStyle(ChatFormatting.GRAY));
+                if (room.drafts() > 0) {
+                    sp.sendSystemMessage(Component.translatable("thermometer.harshwinter.drafts", room.drafts(),
+                            Math.round((1.0F - room.draftLoss()) * 100)).withStyle(ChatFormatting.AQUA));
+                }
+                if (room.warmFloor()) {
+                    sp.sendSystemMessage(Component.translatable("thermometer.harshwinter.warm_floor").withStyle(ChatFormatting.GOLD));
+                }
                 if (room.power() < need) {
                     sp.sendSystemMessage(Component.translatable("thermometer.harshwinter.hint",
                             40, Math.round(HeaterBlock.HEATER_POWER), Math.round(HeaterBlock.GREAT_STOVE_POWER))

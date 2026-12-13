@@ -89,6 +89,19 @@ public final class Config {
             .comment("Обледенение: в мороз на постройках нарастает наледь, окна покрываются инеем, двери и люки примерзают.")
             .define("icing.enabled", true);
 
+    public static final ModConfigSpec.BooleanValue ROOF_SNOW = B
+            .comment("Снег на крыше: если его не счищать, слабая крыша проваливается.")
+            .define("buildings.roofSnow", true);
+    public static final ModConfigSpec.BooleanValue FROZEN_GROUND = B
+            .comment("Промёрзшая земля: в мороз верхний слой земли копается медленно и не пашется.")
+            .define("world.frozenGround", true);
+    public static final ModConfigSpec.BooleanValue TREE_FELLING = B
+            .comment("Если срубить ствол дерева у основания, всё дерево падает.")
+            .define("buildings.treeFelling", true);
+    public static final ModConfigSpec.BooleanValue CRUSHING = B
+            .comment("Слабые блоки (стекло, листва, шерсть, снег) ломаются под тяжестью построек сверху.")
+            .define("buildings.crushing", true);
+
     public static final ModConfigSpec SPEC = B.build();
 
     private Config() {}

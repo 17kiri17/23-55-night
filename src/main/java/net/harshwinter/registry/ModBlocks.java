@@ -88,5 +88,17 @@ public final class ModBlocks {
     public static final DeferredBlock<net.harshwinter.block.FrostedPaneBlock> FROSTED_GLASS_PANE = BLOCKS.register("frosted_glass_pane",
             () -> new net.harshwinter.block.FrostedPaneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE).randomTicks()));
 
+    /** Сосулька: висит под краем крыши, весной падает. */
+    public static final DeferredBlock<net.harshwinter.block.IcicleBlock> ICICLE = BLOCKS.register("icicle",
+            () -> new net.harshwinter.block.IcicleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.ICE).strength(0.3F).sound(SoundType.GLASS).noCollission().noOcclusion()
+                    .randomTicks().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
+    /** Войлочный утеплитель: обивка стен изнутри. */
+    public static final DeferredBlock<net.harshwinter.block.FeltLiningBlock> FELT_LINING = BLOCKS.register("felt_lining",
+            () -> new net.harshwinter.block.FeltLiningBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN).strength(0.3F).sound(SoundType.WOOL).noCollission()
+                    .ignitedByLava()));
+
     private ModBlocks() {}
 }

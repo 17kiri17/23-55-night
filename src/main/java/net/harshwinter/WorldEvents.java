@@ -64,7 +64,9 @@ public final class WorldEvents {
             BlockPos at = pos.immutable();
             Structure.track(level, at);
             // поставленный «в воздух» блок без опоры сразу падает
-            level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> Structure.checkAt(level, at)));
+            level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> {
+                if (Structure.checkAt(level, at) == 0 && Config.CRUSHING.get()) Structure.crush(level, at);
+            }));
         }
     }
 
@@ -83,6 +85,10 @@ public final class WorldEvents {
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !Config.STRUCTURAL_COLLAPSE.get()) return;
         BlockPos pos = event.getPos().immutable();
+        boolean wildLog = event.getState().is(net.minecraft.tags.BlockTags.LOGS) && !Structure.isTracked(level, pos);
+        if (wildLog && Config.TREE_FELLING.get()) {
+            level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> Structure.fellTree(level, pos)));
+        }
         Structure.untrack(level, pos);
         // проверяем, когда блок уже убран
         level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> Structure.check(level, pos)));
@@ -148,6 +154,32 @@ public final class WorldEvents {
                 || event.getEntity() instanceof net.harshwinter.entity.Boar || t == EntityType.HOGLIN
                 || t == EntityType.WOLF || t == EntityType.RAVAGER;
         if (beast) event.setAmount(event.getAmount() * 1.5F);
+    }
+
+    // ---------------------------------------------------------------- промёрзшая земля
+
+    @SubscribeEvent
+    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        BlockPos pos = event.getPosition().orElse(null);
+        if (pos == null) return;
+        if (net.harshwinter.survival.FrozenGround.isFrozen(event.getEntity(), pos, event.getState())) {
+            event.setNewSpeed(event.getNewSpeed()
+                    * net.harshwinter.survival.FrozenGround.slowdown(event.getEntity().getMainHandItem()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTill(BlockEvent.BlockToolModificationEvent event) {
+        if (event.getItemAbility() != net.neoforged.neoforge.common.ItemAbilities.HOE_TILL) return;
+        Player p = event.getPlayer();
+        if (p == null) return;
+        if (net.harshwinter.survival.FrozenGround.isFrozen(p, event.getPos(), event.getState())) {
+            event.setCanceled(true);
+            if (!event.isSimulated() && !p.level().isClientSide) {
+                p.displayClientMessage(Component.translatable("message.harshwinter.ground_frozen")
+                        .withStyle(net.minecraft.ChatFormatting.AQUA), true);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- обледенение

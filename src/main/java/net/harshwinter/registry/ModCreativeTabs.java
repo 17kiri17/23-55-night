@@ -37,6 +37,8 @@ public final class ModCreativeTabs {
                                 net.harshwinter.item.HotWaterBottleItem.MAX_HEAT);
                         out.accept(hot);
                         out.accept(ModItems.TINDER.get());
+                        out.accept(ModItems.FELT_LINING.get());
+                        out.accept(ModItems.ICICLE.get());
                         out.accept(ModItems.FIRE_DRILL.get());
                         out.accept(ModItems.BURNT_TORCH.get());
                         out.accept(ModItems.HEATER.get());
