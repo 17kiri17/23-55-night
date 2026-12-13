@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -46,8 +45,16 @@ public final class FrozenGround {
     /** Промёрз ли этот блок земли при такой температуре воздуха. */
     public static boolean isFrozen(Level level, BlockPos pos, BlockState s, float ambient) {
         if (!Config.FROZEN_GROUND.get() || ambient >= FREEZE_TEMP || !isSoil(s)) return false;
-        int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) - 1;
-        if (pos.getY() < surface - 3) return false; // глубже промерзания
+        // промерзают только верхние 3 блока: считаем, сколько земли/камня/снега лежит сверху
+        BlockPos.MutableBlockPos p = pos.mutable();
+        for (int i = 0; i < 3; i++) {
+            p.move(net.minecraft.core.Direction.UP);
+            BlockState above = level.getBlockState(p);
+            boolean ground = isSoil(above) || net.harshwinter.temperature.TemperatureLogic.isNaturalGround(above)
+                    || above.is(Blocks.SNOW_BLOCK) || above.is(Blocks.POWDER_SNOW);
+            if (!ground) break;
+            if (i == 2) return false; // глубже промерзания
+        }
         return HeatSources.heatAround(level, Vec3.atCenterOf(pos)) < 6.0F;
     }
 
