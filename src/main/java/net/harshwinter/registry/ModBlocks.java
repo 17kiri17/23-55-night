@@ -76,5 +76,17 @@ public final class ModBlocks {
             () -> new WallTorchBlock(ParticleTypes.SMOKE, BlockBehaviour.Properties.ofFullCopy(Blocks.WALL_TORCH)
                     .lightLevel(state -> 0)));
 
+    /** Наледь: тонкая корка льда на стенах, дверях и люках. Примёрзшая дверь не открывается. */
+    public static final DeferredBlock<net.harshwinter.block.RimeBlock> RIME = BLOCKS.register("rime",
+            () -> new net.harshwinter.block.RimeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.ICE).strength(0.6F).sound(SoundType.GLASS).noCollission().noOcclusion()
+                    .randomTicks()));
+
+    /** Заиндевевшее стекло — окно, покрытое ледяными узорами. Оттаивает в тепле. */
+    public static final DeferredBlock<net.harshwinter.block.FrostedGlassBlock> FROSTED_GLASS = BLOCKS.register("frosted_glass",
+            () -> new net.harshwinter.block.FrostedGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).randomTicks()));
+    public static final DeferredBlock<net.harshwinter.block.FrostedPaneBlock> FROSTED_GLASS_PANE = BLOCKS.register("frosted_glass_pane",
+            () -> new net.harshwinter.block.FrostedPaneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE).randomTicks()));
+
     private ModBlocks() {}
 }

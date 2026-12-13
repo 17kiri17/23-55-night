@@ -279,5 +279,14 @@
   "entity.harshwinter.spear": "Spear",
   "entity.harshwinter.pebble": "Pebble",
   "entity.harshwinter.bola": "Bola",
-  "message.harshwinter.sled_full": "The chest takes the second seat. Let the second rider get off first."
+  "message.harshwinter.sled_full": "The chest takes the second seat. Let the second rider get off first.",
+  "block.harshwinter.rime": "Rime",
+  "block.harshwinter.frosted_glass": "Frosted Glass",
+  "block.harshwinter.frosted_glass_pane": "Frosted Glass Pane",
+  "message.harshwinter.door_frozen": "Frozen shut! Thaw the ice with a torch or flint and steel, or chip it off.",
+  "message.harshwinter.thawed": "The ice has thawed",
+  "material.harshwinter.log": "logs",
+  "hud.harshwinter.warming": " (warming to %s)",
+  "hud.harshwinter.cooling": " (cooling to %s)",
+  "thermometer.harshwinter.mass": "The house is at %s° now. Walls warm up in ~%s s and hold heat ~%s s."
 }

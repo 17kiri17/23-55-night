@@ -49,7 +49,7 @@ public final class TemperatureLogic {
     public static final float FREEZING = 30.5F;  // сильное замедление, слабость, урон
 
     public record Snapshot(float ambient, float feelsLike, float body, Shelter.Result shelter, Room.Result room,
-                           float armor, float heat, float drinks, float bottle) {
+                           float armor, float heat, float drinks, float bottle, float roomHeat) {
         /** Изоляция укрытия: в замкнутой комнате — по стенам, иначе по лучам. */
         public float insulation() {
             return room.enclosed() ? room.insulation() : shelter.quality();
@@ -68,12 +68,51 @@ public final class TemperatureLogic {
         if (level.dimensionType().ultraWarm()) return 38.0F + offset; // Незер
         if (level.dimension() == Level.END) return -18.0F + offset;
         Biome biome = level.getBiome(pos).value();
-        // Ванильная «температура» биома: заснеженные ≈ 0, равнины 0.8, пустыня 2.0.
-        float t = biome.getBaseTemperature() * 20.0F - 10.0F + offset;
+        return climate(biome, Seasons.temperatureOffset(level), pos.getY()) + offset;
+    }
+
+    /**
+     * Климат без погоды: биом + сезон + высота.
+     * Ванильная «температура» биома: заснеженные ≈ 0, равнины 0.8, пустыня 2.0.
+     * Равнины: весна ≈ +3, лето ≈ +10, осень ≈ −1, зима ≈ −18 (днём на солнце на 3° теплее, ночью на 10° холоднее).
+     */
+    public static float climate(Biome biome, float seasonOffset, int y) {
+        float t = Mth.clamp(biome.getBaseTemperature() * 10.0F - 5.0F, -12.0F, 14.0F);
         // Чем жарче биом летом, тем сильнее разброс между летом и зимой (резко-континентальный климат)
-        t += Seasons.temperatureOffset(level) * seasonalAmplitude(biome);
-        if (pos.getY() > 80) t -= (pos.getY() - 80) / 12.0F;
+        t += seasonOffset * seasonalAmplitude(biome);
+        if (y > 80) t -= (y - 80) / 12.0F;
         return t;
+    }
+
+    /** Температура в пещерах и шахтах: круглый год прохладно (под землёй не бывает ни жары, ни мороза). */
+    public static final float CAVE_TEMP = 4.0F;
+    public static final float DEEP_CAVE_TEMP = 7.0F;
+
+    /** Насколько точка «под землёй»: 0 — 2 блока породы над головой и меньше, 1 — 10 и больше. */
+    public static float undergroundFactor(int naturalBlocksAbove) {
+        return Mth.clamp((naturalBlocksAbove - 2) / 8.0F, 0.0F, 1.0F);
+    }
+
+    /** Сколько блоков природной породы (камень, земля, песок, руда) над головой — крыша дома не считается. */
+    public static int naturalCover(Level level, BlockPos head) {
+        int n = 0;
+        BlockPos.MutableBlockPos p = head.mutable();
+        for (int i = 0; i < 24; i++) {
+            p.move(net.minecraft.core.Direction.UP);
+            if (isNaturalGround(level.getBlockState(p))) n++;
+        }
+        return n;
+    }
+
+    public static boolean isNaturalGround(net.minecraft.world.level.block.state.BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || s.is(net.minecraft.tags.BlockTags.DIRT)
+                || s.is(net.minecraft.tags.BlockTags.SAND) || s.is(net.minecraft.tags.BlockTags.TERRACOTTA)
+                || s.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) || s.is(net.minecraft.world.level.block.Blocks.GRAVEL)
+                || s.is(net.minecraft.world.level.block.Blocks.CLAY);
+    }
+
+    public static float caveTemperature(int y) {
+        return y < 0 ? DEEP_CAVE_TEMP : CAVE_TEMP;
     }
 
     /** 0.5 (мягкий климат: снега, океан) … 1.6 (пустыня: жаркое лето и лютая зима). */
@@ -101,9 +140,9 @@ public final class TemperatureLogic {
         boolean dry = isDry(biome);
         if (!level.isDay()) {
             // ночью холоднее, особенно под открытым небом; в пустыне ночью мороз
-            exposure -= (exposed ? 10.0F : 3.0F) * (dry ? 2.5F : 1.0F);
+            exposure -= (exposed ? 10.0F : 3.0F) * (dry ? 1.8F : 1.0F);
         } else if (exposed && !level.isRaining()) {
-            t += dry ? 8.0F : 3.0F; // солнце пригревает, в пустыне — палит
+            t += dry ? 6.0F : 3.0F; // солнце пригревает, в пустыне — сильнее
         }
         if (exposed && level.isRaining()) {
             exposure -= biome.coldEnoughToSnow(head) ? 3.0F : 4.0F;
@@ -116,13 +155,13 @@ public final class TemperatureLogic {
         }
 
         t += exposure * (1.0F - insulation);
-        t += 12.0F * insulation; // укрытие само по себе сохраняет тепло
+        // Стены сами по себе не греют: укрытие лишь чуть теплее улицы (нет ветра). Греет только печь.
+        t += 4.0F * insulation;
 
-        // Глубоко под землёй температура стабильная, около +10
-        int sea = level.getSeaLevel();
-        if (!exposed && head.getY() < sea - 8) {
-            float depth = Mth.clamp((sea - 8 - head.getY()) / 32.0F, 0.0F, 1.0F);
-            t = Mth.lerp(depth, t, Math.max(t, 10.0F));
+        // Под землёй круглый год прохладно: летом там холоднее, чем снаружи, зимой — теплее.
+        if (!exposed) {
+            float under = undergroundFactor(naturalCover(level, head));
+            if (under > 0.0F) t = Mth.lerp(under, t, caveTemperature(head.getY()));
         }
         return t;
     }
@@ -142,7 +181,7 @@ public final class TemperatureLogic {
         float armor = ArmorWarmth.total(player);
 
         // Тепло: отопление комнаты или огонь рядом (что больше) + немного от второго
-        float roomHeat = room.heating();
+        float roomHeat = RoomThermal.current(level, room); // тепло копится в стенах постепенно
         float nearHeat = HeatSources.heatAround(level, player) * (1.0F + 0.5F * insulation);
         float heat = Math.max(roomHeat, nearHeat) + 0.25F * Math.min(roomHeat, nearHeat)
                 + HeatSources.heldItemHeat(player);
@@ -161,7 +200,8 @@ public final class TemperatureLogic {
         if (player.hasEffect(ModEffects.COMMON_COLD)) feels -= 2.0F; // при простуде знобит
         if (player.getVehicle() instanceof net.harshwinter.entity.Sled sled && sled.hasFurSeat()) feels += 8.0F;
         float body = player.getData(ModAttachments.BODY_TEMP);
-        return new Snapshot(ambient, feels, body, shelter, room, armor, heat, drinks, bottle);
+        net.harshwinter.survival.Icing.rememberRoom(player, room.enclosed() ? ambient + roomHeat : Float.NaN);
+        return new Snapshot(ambient, feels, body, shelter, room, armor, heat, drinks, bottle, roomHeat);
     }
 
     /** Раз в секунду: пересчитать, обновить тело, наложить эффекты, отправить данные клиенту. */
@@ -200,7 +240,7 @@ public final class TemperatureLogic {
 
         // --- жажда, болезни, обморожение, порча еды в инвентаре
         net.harshwinter.survival.Thirst.tick(player, s.feelsLike());
-        net.harshwinter.survival.Health.tick(player, body, s.feelsLike(), room.enclosed() && room.heating() >= 10.0F);
+        net.harshwinter.survival.Health.tick(player, body, s.feelsLike(), room.enclosed() && s.roomHeat() >= 10.0F);
         if (player.tickCount % 400 == 0) net.harshwinter.survival.Spoilage.tickPlayer(player, s.ambient(), 400);
 
         // --- дым от огня без дымохода
@@ -221,7 +261,7 @@ public final class TemperatureLogic {
                 player.getData(ModAttachments.THIRST), player.getData(ModAttachments.FROSTBITE), issue));
         net.harshwinter.network.ModNetwork.send(player, new TemperaturePayload(
                 body, s.ambient(), s.feelsLike(), s.insulation(), (byte) s.material().ordinal(), s.armor(),
-                room.enclosed(), room.heating(), room.volume(), room.isGreenhouse(),
+                room.enclosed(), s.roomHeat(), room.heating(), room.volume(), room.isGreenhouse(),
                 Seasons.daysPerSeason(), Config.SEASONS.get()));
     }
 

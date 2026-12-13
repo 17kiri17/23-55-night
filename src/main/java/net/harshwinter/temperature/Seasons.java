@@ -12,10 +12,11 @@ import net.minecraft.world.level.Level;
 public final class Seasons {
 
     public enum Season {
+        // Суровый климат: даже летом прохладно, но всё же теплее, чем зимой.
         SPRING("spring", 0.0F, ChatFormatting.GREEN),
-        SUMMER("summer", 10.0F, ChatFormatting.YELLOW),
-        AUTUMN("autumn", -5.0F, ChatFormatting.GOLD),
-        WINTER("winter", -18.0F, ChatFormatting.AQUA);
+        SUMMER("summer", 8.0F, ChatFormatting.YELLOW),
+        AUTUMN("autumn", -4.0F, ChatFormatting.GOLD),
+        WINTER("winter", -22.0F, ChatFormatting.AQUA);
 
         public final String key;
         /** Сдвиг температуры в этот сезон, °C. */

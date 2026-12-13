@@ -18,13 +18,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Рост растений по сезонам и температуре.
- * На улице растение растёт только в свои сезоны (теги harshwinter:grows_in/*) и если вокруг не холоднее +4 °C.
+ * На улице растение растёт только в свои сезоны (теги harshwinter:grows_in/*) и если вокруг не холоднее +2 °C.
  * Осенью растёт вдвое медленнее. В теплице (замкнутое помещение со стеклянной крышей) или в
  * отапливаемом помещении — в любой сезон, если там хотя бы +12 °C.
  * Растения без сезонных тегов (из других модов) растут как обычно, но тоже боятся холода.
  */
 public final class CropClimate {
-    public static final float MIN_OUTDOOR = 4.0F;
+    public static final float MIN_OUTDOOR = 2.0F;
     public static final float MIN_INDOOR = 12.0F;
 
     private static TagKey<Block> tag(String season) {

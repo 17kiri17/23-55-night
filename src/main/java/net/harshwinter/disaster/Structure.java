@@ -76,7 +76,7 @@ public final class Structure {
             case ICE -> 2;
             case OTHER -> 3;
             case STONE, BRICK -> 4;
-            case WOOD, METAL -> 6;
+            case WOOD, LOG, METAL -> 6;
         };
     }
 

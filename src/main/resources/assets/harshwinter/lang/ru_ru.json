@@ -279,5 +279,14 @@
   "entity.harshwinter.spear": "Копьё",
   "entity.harshwinter.pebble": "Камешек",
   "entity.harshwinter.bola": "Бола",
-  "message.harshwinter.sled_full": "Сундук на месте второго седока. Сначала пусть второй слезет."
+  "message.harshwinter.sled_full": "Сундук на месте второго седока. Сначала пусть второй слезет.",
+  "block.harshwinter.rime": "Наледь",
+  "block.harshwinter.frosted_glass": "Заиндевевшее стекло",
+  "block.harshwinter.frosted_glass_pane": "Заиндевевшая стеклянная панель",
+  "message.harshwinter.door_frozen": "Примёрзло! Растопи лёд факелом или огнивом, или сбей наледь.",
+  "message.harshwinter.thawed": "Лёд оттаял",
+  "material.harshwinter.log": "брёвна",
+  "hud.harshwinter.warming": " (прогрев до %s)",
+  "hud.harshwinter.cooling": " (остывает до %s)",
+  "thermometer.harshwinter.mass": "Сейчас в доме %s°. Стены прогреваются ~%s с, держат тепло ~%s с."
 }

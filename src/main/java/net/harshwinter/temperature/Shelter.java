@@ -20,25 +20,30 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Shelter {
 
     public enum Material {
-        WOOL("wool", 1.00F),
-        WOOD("wood", 0.90F),
-        SNOW("snow", 0.75F),
-        BRICK("brick", 0.70F),
-        STONE("stone", 0.55F),
-        OTHER("other", 0.50F),
-        EARTH("earth", 0.40F),
-        METAL("metal", 0.30F),
-        GLASS("glass", 0.30F),
-        ICE("ice", 0.20F),
-        LEAVES("leaves", 0.15F);
+        // insulation — как стены держат тепло (0..1); warmUp — за сколько секунд комната прогревается
+        // (тепловая масса: камень и кирпич греются долго, но и остывают медленно).
+        BRICK("brick", 0.95F, 120.0F),
+        STONE("stone", 0.80F, 150.0F),
+        WOOL("wool", 0.70F, 15.0F),
+        LOG("log", 0.65F, 40.0F),
+        SNOW("snow", 0.60F, 60.0F),
+        WOOD("wood", 0.55F, 20.0F),
+        EARTH("earth", 0.55F, 120.0F),
+        OTHER("other", 0.50F, 60.0F),
+        METAL("metal", 0.25F, 20.0F),
+        GLASS("glass", 0.25F, 10.0F),
+        ICE("ice", 0.15F, 40.0F),
+        LEAVES("leaves", 0.10F, 5.0F);
 
         public final String key;
         public final float insulation;
+        public final float warmUp;
         public final TagKey<Block> tag;
 
-        Material(String key, float insulation) {
+        Material(String key, float insulation, float warmUp) {
             this.key = key;
             this.insulation = insulation;
+            this.warmUp = warmUp;
             this.tag = TagKey.create(Registries.BLOCK, HarshWinter.id("insulation/" + key));
         }
 

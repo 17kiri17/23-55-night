@@ -11,6 +11,8 @@
     {
       "id": "#c:glass_panes",
       "required": false
-    }
+    },
+    "harshwinter:frosted_glass",
+    "harshwinter:frosted_glass_pane"
   ]
 }

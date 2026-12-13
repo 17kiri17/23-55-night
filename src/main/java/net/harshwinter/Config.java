@@ -85,6 +85,10 @@ public final class Config {
             .comment("Показывать термометр у хотбара.")
             .define("client.showThermometer", true);
 
+    public static final ModConfigSpec.BooleanValue ICING = B
+            .comment("Обледенение: в мороз на постройках нарастает наледь, окна покрываются инеем, двери и люки примерзают.")
+            .define("icing.enabled", true);
+
     public static final ModConfigSpec SPEC = B.build();
 
     private Config() {}

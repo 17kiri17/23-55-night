@@ -491,5 +491,99 @@ public final class ModGameTests {
         });
     }
 
+    // ================================================================ обновление 7
+
+    @GameTest(template = T)
+    public static void summerIsCoolButWarmerThanWinter(GameTestHelper h) {
+        var biomes = h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var plains = biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
+        float summer = TemperatureLogic.climate(plains, net.harshwinter.temperature.Seasons.Season.SUMMER.temperature, 64);
+        float spring = TemperatureLogic.climate(plains, net.harshwinter.temperature.Seasons.Season.SPRING.temperature, 64);
+        float autumn = TemperatureLogic.climate(plains, net.harshwinter.temperature.Seasons.Season.AUTUMN.temperature, 64);
+        float winter = TemperatureLogic.climate(plains, net.harshwinter.temperature.Seasons.Season.WINTER.temperature, 64);
+        h.assertTrue(summer > spring && spring > autumn && autumn > winter, "Лето теплее весны, весна теплее осени, осень теплее зимы");
+        h.assertTrue(summer >= 5.0F && summer <= 16.0F, "Лето на равнинах должно быть прохладным (5..16), а не " + summer);
+        h.assertTrue(winter <= -12.0F, "Зима должна быть суровой, а не " + winter);
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void minesAreCool(GameTestHelper h) {
+        var level = h.getLevel();
+        // столб камня над точкой — как шахта; доски — как крыша дома
+        for (int y = 3; y <= 11; y++) h.setBlock(new BlockPos(2, y, 2), Blocks.STONE);
+        for (int y = 3; y <= 11; y++) h.setBlock(new BlockPos(6, y, 6), Blocks.OAK_PLANKS);
+        int mine = TemperatureLogic.naturalCover(level, h.absolutePos(new BlockPos(2, 2, 2)));
+        int house = TemperatureLogic.naturalCover(level, h.absolutePos(new BlockPos(6, 2, 6)));
+        h.assertTrue(mine >= 9 && TemperatureLogic.undergroundFactor(mine) > 0.8F, "Под толщей камня — шахта, а покрытие " + mine);
+        h.assertTrue(house == 0, "Крыша из досок — не подземелье");
+        h.assertTrue(TemperatureLogic.caveTemperature(30) <= 8.0F && TemperatureLogic.caveTemperature(-30) <= 8.0F,
+                "В шахте прохладно");
+        h.succeed();
+    }
+
+    private static void box(GameTestHelper h, int ox, Block wall) {
+        for (int x = 0; x <= 6; x++)
+            for (int y = 1; y <= 5; y++)
+                for (int z = 1; z <= 7; z++) {
+                    boolean edge = x == 0 || x == 6 || y == 1 || y == 5 || z == 1 || z == 7;
+                    h.setBlock(new BlockPos(ox + x, y, z), edge ? wall : Blocks.AIR);
+                }
+        h.setBlock(new BlockPos(ox + 3, 2, 4), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+    }
+
+    @GameTest(template = T)
+    public static void brickHouseHoldsHeatBetterThanWood(GameTestHelper h) {
+        box(h, 0, Blocks.OAK_PLANKS);
+        box(h, 8, Blocks.BRICKS);
+        Room.Result wood = Room.analyze(h.getLevel(), h.absolutePos(new BlockPos(2, 2, 3)));
+        Room.Result brick = Room.analyze(h.getLevel(), h.absolutePos(new BlockPos(10, 2, 3)));
+        h.assertTrue(wood.enclosed() && brick.enclosed(), "Обе комнаты должны быть замкнутыми");
+        h.assertTrue(brick.heating() > wood.heating(), "Кирпичный дом должен быть теплее деревянного: "
+                + brick.heating() + " против " + wood.heating());
+        h.assertTrue(brick.coolDown() > wood.coolDown() * 2, "Кирпич должен держать тепло дольше дерева");
+        float w = net.harshwinter.temperature.RoomThermal.approach(0, wood.heating(), 20, wood) / wood.heating();
+        float b = net.harshwinter.temperature.RoomThermal.approach(0, brick.heating(), 20, brick) / brick.heating();
+        h.assertTrue(w > b, "Дерево прогревается быстрее кирпича");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void doorFreezesAndThaws(GameTestHelper h) {
+        var level = h.getLevel();
+        h.setBlock(new BlockPos(3, 0, 3), Blocks.STONE);
+        h.setBlock(new BlockPos(3, 1, 3), Blocks.OAK_DOOR.defaultBlockState());
+        h.setBlock(new BlockPos(3, 2, 3), Blocks.OAK_DOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+        BlockPos door = h.absolutePos(new BlockPos(3, 1, 3));
+        h.assertTrue(!net.harshwinter.survival.Icing.isFrozen(level, door), "Новая дверь не примёрзла");
+        h.assertTrue(net.harshwinter.survival.Icing.freezeDoor(level, door), "Дверь должна примёрзнуть");
+        h.assertTrue(net.harshwinter.survival.Icing.isFrozen(level, door), "Наледь держит дверь");
+        h.assertTrue(net.harshwinter.survival.Icing.isFrozen(level, door.above()), "Верхняя половина тоже примёрзла");
+        net.harshwinter.survival.Icing.thawAround(level, door, 2);
+        h.assertTrue(!net.harshwinter.survival.Icing.isFrozen(level, door), "Факел растапливает лёд");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void windowsFrostOver(GameTestHelper h) {
+        var level = h.getLevel();
+        for (int x = 2; x <= 4; x++) h.setBlock(new BlockPos(x, 1, 3), Blocks.GLASS_PANE);
+        h.setBlock(new BlockPos(6, 1, 3), Blocks.GLASS);
+        BlockPos mid = h.absolutePos(new BlockPos(3, 1, 3));
+        net.harshwinter.survival.Icing.frostGlass(level, mid);
+        net.harshwinter.survival.Icing.frostGlass(level, h.absolutePos(new BlockPos(6, 1, 3)));
+        BlockState frosted = level.getBlockState(mid);
+        h.assertTrue(frosted.is(ModBlocks.FROSTED_GLASS_PANE.get()), "Окно должно заиндеветь");
+        h.assertTrue(frosted.getValue(net.minecraft.world.level.block.IronBarsBlock.EAST)
+                && frosted.getValue(net.minecraft.world.level.block.IronBarsBlock.WEST), "Заиндевевшая панель остаётся соединённой");
+        h.assertBlockPresent(ModBlocks.FROSTED_GLASS.get(), new BlockPos(6, 1, 3));
+        net.harshwinter.survival.Icing.thawGlass(level, mid);
+        h.assertTrue(level.getBlockState(mid).is(Blocks.GLASS_PANE)
+                && level.getBlockState(mid).getValue(net.minecraft.world.level.block.IronBarsBlock.EAST), "Оттаявшее окно — снова стекло");
+        h.succeed();
+    }
+
     private ModGameTests() {}
 }

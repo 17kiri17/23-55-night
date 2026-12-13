@@ -25,9 +25,14 @@ public final class Room {
     public static final float MAX_ROOM_HEAT = 40.0F;
 
     public record Result(boolean enclosed, int volume, float insulation, Shelter.Material material,
-                         float power, float glassRoof, int smoke, boolean openDoor) {
-        public static final Result OPEN = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, false);
-        public static final Result OPEN_DOOR = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, true);
+                         float power, float glassRoof, int smoke, boolean openDoor, long anchor, float warmUp) {
+        public static final Result OPEN = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, false, 0L, 1.0F);
+        public static final Result OPEN_DOOR = new Result(false, 0, 0.0F, Shelter.Material.OTHER, 0.0F, 0.0F, 0, true, 0L, 1.0F);
+
+        /** Остывание: чем теплее стены и чем они массивнее, тем дольше держится тепло (сек). */
+        public float coolDown() {
+            return warmUp * (1.0F + 3.0F * insulation);
+        }
 
         /** Сколько °C добавляет отопление в этой комнате. */
         public float heating() {
@@ -58,7 +63,8 @@ public final class Room {
         queue.enqueue(start.asLong());
 
         float power = 0.0F;
-        float insulationSum = 0.0F;
+        float insulationSum = 0.0F, warmSum = 0.0F;
+        long anchor = start.asLong();
         int[] materialCounts = new int[Shelter.Material.values().length];
         int roofCells = 0, glassRoofCells = 0, smoke = 0;
         boolean openDoor = false;
@@ -93,7 +99,12 @@ public final class Room {
                 if (Shelter.isWall(level, p, state)) {
                     walls.add(key);
                     Shelter.Material m = Shelter.Material.of(state);
-                    insulationSum += m.insulation;
+                    // двойная стена (за блоком ещё один) держит тепло заметно лучше
+                    BlockPos behind = new BlockPos(nx + d.getStepX(), ny + d.getStepY(), nz + d.getStepZ());
+                    BlockState back = level.getBlockState(behind);
+                    boolean thick = !back.isAir() && Shelter.isWall(level, behind, back);
+                    insulationSum += thick ? Math.min(1.0F, m.insulation * 1.25F + 0.05F) : m.insulation;
+                    warmSum += m.warmUp * (thick ? 1.5F : 1.0F);
                     materialCounts[m.ordinal()]++;
                     HeatSources.Source s = HeatSources.sourceOf(state);
                     if (s != null) {
@@ -106,6 +117,7 @@ public final class Room {
                     }
                 } else {
                     visited.add(key);
+                    if (key < anchor) anchor = key;
                     if (visited.size() > MAX_VOLUME) return openDoor ? Result.OPEN_DOOR : Result.OPEN;
                     queue.enqueue(key);
                 }
@@ -123,7 +135,8 @@ public final class Room {
         }
         float insulation = Mth.clamp(insulationSum / walls.size(), 0.0F, 1.0F);
         float glass = roofCells == 0 ? 0.0F : (float) glassRoofCells / roofCells;
-        return new Result(true, visited.size(), insulation, main, power, glass, smoke, false);
+        float warmUp = Math.max(1.0F, warmSum / walls.size());
+        return new Result(true, visited.size(), insulation, main, power, glass, smoke, false, anchor, warmUp);
     }
 
     private Room() {}

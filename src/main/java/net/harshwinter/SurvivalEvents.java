@@ -61,6 +61,7 @@ public final class SurvivalEvents {
         if (event.getEntity() instanceof ServerPlayer p) {
             if (p.tickCount % 5 == 0) Hazards.tick(p);
             if (p.tickCount % 20 == 0) Avalanche.check(p);
+            if (p.tickCount % 40 == 7) net.harshwinter.survival.Icing.tick(p);
         }
     }
 

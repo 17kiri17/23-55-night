@@ -4,6 +4,7 @@ import net.harshwinter.disaster.Structure;
 import net.harshwinter.registry.ModItems;
 import net.harshwinter.survival.Clothing;
 import net.harshwinter.survival.Thirst;
+import net.harshwinter.survival.Icing;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -56,8 +57,9 @@ public final class WorldEvents {
     @SubscribeEvent
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Player)) return;
-        if (!Config.STRUCTURAL_COLLAPSE.get()) return;
         BlockPos pos = event.getPos();
+        if (net.harshwinter.survival.Icing.isOpenable(event.getPlacedBlock())) net.harshwinter.survival.Icing.markUsed(level, pos);
+        if (!Config.STRUCTURAL_COLLAPSE.get()) return;
         if (Structure.isBuildingBlock(level, pos, event.getPlacedBlock())) {
             BlockPos at = pos.immutable();
             Structure.track(level, at);
@@ -104,6 +106,7 @@ public final class WorldEvents {
     /** ПКМ пустой рукой по воде или котлу с водой — попить. */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (frozenUse(event)) return;
         if (event.getHand() != InteractionHand.MAIN_HAND || !event.getItemStack().isEmpty()) return;
         Player p = event.getEntity();
         BlockState s = event.getLevel().getBlockState(event.getPos());
@@ -145,6 +148,52 @@ public final class WorldEvents {
                 || event.getEntity() instanceof net.harshwinter.entity.Boar || t == EntityType.HOGLIN
                 || t == EntityType.WOLF || t == EntityType.RAVAGER;
         if (beast) event.setAmount(event.getAmount() * 1.5F);
+    }
+
+    // ---------------------------------------------------------------- обледенение
+
+    /** Растопить лёд факелом/огнивом; примёрзшую дверь не открыть. @return событие отменено */
+    private static boolean frozenUse(PlayerInteractEvent.RightClickBlock event) {
+        if (!Config.ICING.get()) return false;
+        Level level = event.getLevel();
+        BlockPos pos = event.getPos();
+        Player p = event.getEntity();
+        ItemStack stack = event.getItemStack();
+        BlockState state = level.getBlockState(pos);
+
+        if (Icing.isHeatTool(stack) && Icing.hasIceNear(level, pos)) {
+            if (!level.isClientSide) {
+                Icing.thawAround(level, pos, 2);
+                if (stack.isDamageableItem()) stack.hurtAndBreak(1, p, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
+                p.displayClientMessage(Component.translatable("message.harshwinter.thawed")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            }
+            cancel(event);
+            return true;
+        }
+        if (!Icing.isOpenable(state) || event.getHand() != InteractionHand.MAIN_HAND) return false;
+        if (p.isSecondaryUseActive() && !stack.isEmpty()) return false; // ставит блок, а не открывает
+        boolean frozen = Icing.isFrozen(level, pos);
+        if (!frozen && level instanceof ServerLevel sl) {
+            frozen = Icing.tryFreezeOnUse(sl, pos);
+            if (!frozen) Icing.markUsed(sl, pos);
+        }
+        if (!frozen) return false;
+        if (p instanceof ServerPlayer sp) {
+            p.displayClientMessage(Component.translatable("message.harshwinter.door_frozen")
+                    .withStyle(net.minecraft.ChatFormatting.AQUA), true);
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.GLASS_HIT, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
+            for (BlockPos q : new BlockPos[]{pos, pos.above(), pos.below()}) {
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(level, q));
+            }
+        }
+        cancel(event);
+        return true;
+    }
+
+    private static void cancel(PlayerInteractEvent.RightClickBlock event) {
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
     }
 
     private WorldEvents() {}

@@ -119,6 +119,11 @@ public final class ThermometerHud {
             String heat = String.format("%+.0f°", ClientTemperature.roomHeat);
             Component line = Component.translatable(ClientTemperature.greenhouse
                             ? "hud.harshwinter.greenhouse" : "hud.harshwinter.room", material, heat);
+            float diff = ClientTemperature.roomTarget - ClientTemperature.roomHeat;
+            if (Math.abs(diff) >= 1.0F) {
+                line = line.copy().append(Component.translatable(diff > 0 ? "hud.harshwinter.warming" : "hud.harshwinter.cooling",
+                        String.format("%+.0f°", ClientTemperature.roomTarget)));
+            }
             int c = ClientTemperature.roomHeat >= 15 ? 0xFFFFB060 : ClientTemperature.roomHeat >= 5 ? 0xFFE6C98F : 0xFFA8C8E0;
             g.drawString(font, line, x, lineY, c, true);
             lineY -= 10;

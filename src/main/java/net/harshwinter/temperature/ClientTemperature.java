@@ -23,6 +23,7 @@ public final class ClientTemperature {
     public static float thirst = 20.0F;
     public static float frostbite = 0.0F;
     public static byte roomIssue = 0;
+    public static float roomTarget = 0.0F;
 
     public static void update(TemperaturePayload p) {
         body = p.body();
@@ -34,6 +35,7 @@ public final class ClientTemperature {
         armor = p.armor();
         inRoom = p.inRoom();
         roomHeat = p.roomHeat();
+        roomTarget = p.roomTarget();
         roomVolume = p.roomVolume();
         greenhouse = p.greenhouse();
         daysPerSeason = Math.max(1, p.daysPerSeason());

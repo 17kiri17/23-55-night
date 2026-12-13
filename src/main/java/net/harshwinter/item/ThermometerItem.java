@@ -49,6 +49,9 @@ public class ThermometerItem extends Item {
                 sp.sendSystemMessage(Component.translatable("thermometer.harshwinter.heating",
                         f(room.heating()), Math.round(room.power()), need)
                         .withStyle(room.power() >= need ? ChatFormatting.GREEN : ChatFormatting.RED));
+                sp.sendSystemMessage(Component.translatable("thermometer.harshwinter.mass",
+                        f(s.roomHeat()), Math.round(room.warmUp()), Math.round(room.coolDown()))
+                        .withStyle(ChatFormatting.GRAY));
                 if (room.power() < need) {
                     sp.sendSystemMessage(Component.translatable("thermometer.harshwinter.hint",
                             40, Math.round(HeaterBlock.HEATER_POWER), Math.round(HeaterBlock.GREAT_STOVE_POWER))
